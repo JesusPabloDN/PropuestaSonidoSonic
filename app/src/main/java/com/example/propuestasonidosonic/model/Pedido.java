@@ -86,10 +86,9 @@ public class Pedido {
     private long fechaCreacion;
     private long fechaActualizacion;
 
-    // Campos preservados para compatibilidad
+    // Vínculo con la agenda y unidades físicas asignadas
     private String eventoId;
     private String nombreEvento;
-    private List<Partida> partidas;
     private List<String> equipoIds;
     private boolean asignacionIncompleta;
 
@@ -99,7 +98,6 @@ public class Pedido {
         this.componentes = new ArrayList<>();
         this.operadorIds = new ArrayList<>();
         this.motivosRevision = new ArrayList<>();
-        this.partidas = new ArrayList<>();
         this.equipoIds = new ArrayList<>();
         this.estado = ESTADO_CONFIRMADO;
         this.fechaCreacion = System.currentTimeMillis();
@@ -115,7 +113,6 @@ public class Pedido {
             this.componentes = new ArrayList<>();
             this.operadorIds = new ArrayList<>();
             this.motivosRevision = new ArrayList<>();
-            this.partidas = new ArrayList<>();
             this.equipoIds = new ArrayList<>();
             this.estado = ESTADO_CONFIRMADO;
             this.fechaCreacion = System.currentTimeMillis();
@@ -164,7 +161,6 @@ public class Pedido {
 
         this.eventoId = otro.eventoId;
         this.nombreEvento = otro.nombreEvento;
-        this.partidas = otro.partidas != null ? new ArrayList<>(otro.partidas) : new ArrayList<>();
         this.equipoIds = otro.equipoIds != null ? new ArrayList<>(otro.equipoIds) : new ArrayList<>();
         this.asignacionIncompleta = otro.asignacionIncompleta;
     }
@@ -399,14 +395,6 @@ public class Pedido {
 
     public void setNombreEvento(String nombreEvento) {
         this.nombreEvento = nombreEvento;
-    }
-
-    public List<Partida> getPartidas() {
-        return partidas;
-    }
-
-    public void setPartidas(List<Partida> partidas) {
-        this.partidas = partidas != null ? partidas : new ArrayList<>();
     }
 
     public List<String> getEquipoIds() {

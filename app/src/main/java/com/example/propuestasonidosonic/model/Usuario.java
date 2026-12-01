@@ -13,8 +13,8 @@ public class Usuario {
     private String correo;
     private String telefono;
     private String rol;
-    // FIREBASE: la contraseña la manejará Firebase Auth; este campo desaparece
-    private String contrasena;
+    // Hash PBKDF2 de la contraseña (util/ContrasenaHash); nunca se guarda la contraseña en texto plano
+    private String contrasenaHash;
     private boolean cuentaActiva;
     private long fechaAlta;
 
@@ -24,13 +24,13 @@ public class Usuario {
         this.fechaAlta = System.currentTimeMillis();
     }
 
-    public Usuario(String id, String nombre, String correo, String telefono, String rol, String contrasena, boolean cuentaActiva, long fechaAlta) {
+    public Usuario(String id, String nombre, String correo, String telefono, String rol, String contrasenaHash, boolean cuentaActiva, long fechaAlta) {
         this.id = id != null ? id : UUID.randomUUID().toString();
         this.nombre = nombre;
         this.correo = correo;
         this.telefono = telefono;
         this.rol = rol;
-        this.contrasena = contrasena;
+        this.contrasenaHash = contrasenaHash;
         this.cuentaActiva = cuentaActiva;
         this.fechaAlta = fechaAlta;
     }
@@ -42,7 +42,7 @@ public class Usuario {
             this.correo = otro.correo;
             this.telefono = otro.telefono;
             this.rol = otro.rol;
-            this.contrasena = otro.contrasena;
+            this.contrasenaHash = otro.contrasenaHash;
             this.cuentaActiva = otro.cuentaActiva;
             this.fechaAlta = otro.fechaAlta;
         } else {
@@ -92,12 +92,12 @@ public class Usuario {
         this.rol = rol;
     }
 
-    public String getContrasena() {
-        return contrasena;
+    public String getContrasenaHash() {
+        return contrasenaHash;
     }
 
-    public void setContrasena(String contrasena) {
-        this.contrasena = contrasena;
+    public void setContrasenaHash(String contrasenaHash) {
+        this.contrasenaHash = contrasenaHash;
     }
 
     public boolean isCuentaActiva() {

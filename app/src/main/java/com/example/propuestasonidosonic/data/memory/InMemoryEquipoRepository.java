@@ -6,7 +6,6 @@ import androidx.lifecycle.MutableLiveData;
 import com.example.propuestasonidosonic.data.Callback;
 import com.example.propuestasonidosonic.data.EquipoRepository;
 import com.example.propuestasonidosonic.data.EventoRepository;
-import com.example.propuestasonidosonic.model.BitacoraEntrada;
 import com.example.propuestasonidosonic.model.Equipo;
 import com.example.propuestasonidosonic.model.Evento;
 import com.example.propuestasonidosonic.util.Reloj;
@@ -20,13 +19,9 @@ import java.util.Map;
 
 public class InMemoryEquipoRepository implements EquipoRepository {
     public static final String COLECCION_EQUIPOS = "equipos";
-    public static final String COLECCION_BITACORAS = "bitacora_equipos";
 
     private final List<Equipo> equipos = new ArrayList<>();
     private final MutableLiveData<List<Equipo>> equiposLiveData = new MutableLiveData<>(new ArrayList<>());
-
-    private final List<BitacoraEntrada> bitacoras = new ArrayList<>();
-    private final Map<String, MutableLiveData<List<BitacoraEntrada>>> bitacoraLiveDataMap = new HashMap<>();
 
     private EventoRepository eventoRepository;
     private Runnable onInventarioCambio;
@@ -64,28 +59,6 @@ public class InMemoryEquipoRepository implements EquipoRepository {
                         notificarEquipos();
                     }
                 });
-
-        this.firestore.collection(COLECCION_BITACORAS)
-                .addSnapshotListener((snapshots, error) -> {
-                    if (error != null || snapshots == null) {
-                        return;
-                    }
-                    synchronized (InMemoryEquipoRepository.this) {
-                        bitacoras.clear();
-                        for (DocumentSnapshot doc : snapshots.getDocuments()) {
-                            BitacoraEntrada b = doc.toObject(BitacoraEntrada.class);
-                            if (b != null) {
-                                if (b.getId() == null || b.getId().trim().isEmpty()) {
-                                    b.setId(doc.getId());
-                                }
-                                bitacoras.add(b);
-                            }
-                        }
-                        for (String equipoId : bitacoraLiveDataMap.keySet()) {
-                            notificarBitacora(equipoId);
-                        }
-                    }
-                });
     }
 
     private void guardarEquipoEnFirestore(Equipo equipo) {
@@ -101,14 +74,6 @@ public class InMemoryEquipoRepository implements EquipoRepository {
             firestore.collection(COLECCION_EQUIPOS)
                     .document(id)
                     .delete();
-        }
-    }
-
-    private void guardarBitacoraEnFirestore(BitacoraEntrada entrada) {
-        if (firestore != null && entrada != null && entrada.getId() != null) {
-            firestore.collection(COLECCION_BITACORAS)
-                    .document(entrada.getId())
-                    .set(entrada);
         }
     }
 
@@ -132,20 +97,6 @@ public class InMemoryEquipoRepository implements EquipoRepository {
 
     private void notificarEquipos() {
         equiposLiveData.setValue(new ArrayList<>(equipos));
-    }
-
-    private void notificarBitacora(String equipoId) {
-        MutableLiveData<List<BitacoraEntrada>> liveData = bitacoraLiveDataMap.get(equipoId);
-        if (liveData != null) {
-            List<BitacoraEntrada> filtradas = new ArrayList<>();
-            for (BitacoraEntrada b : bitacoras) {
-                if (equipoId.equals(b.getEquipoId())) {
-                    filtradas.add(b);
-                }
-            }
-            filtradas.sort((b1, b2) -> Long.compare(b2.getFecha(), b1.getFecha()));
-            liveData.setValue(filtradas);
-        }
     }
 
     @Override
@@ -265,23 +216,6 @@ public class InMemoryEquipoRepository implements EquipoRepository {
             }
         }
         callback.onError("Equipo no encontrado");
-    }
-
-    @Override
-    public synchronized void agregarBitacora(BitacoraEntrada entrada, Callback<BitacoraEntrada> callback) {
-        bitacoras.add(entrada);
-        guardarBitacoraEnFirestore(entrada);
-        notificarBitacora(entrada.getEquipoId());
-        callback.onSuccess(entrada);
-    }
-
-    @Override
-    public synchronized LiveData<List<BitacoraEntrada>> obtenerBitacora(String equipoId) {
-        if (!bitacoraLiveDataMap.containsKey(equipoId)) {
-            bitacoraLiveDataMap.put(equipoId, new MutableLiveData<>(new ArrayList<>()));
-        }
-        notificarBitacora(equipoId);
-        return bitacoraLiveDataMap.get(equipoId);
     }
 
     @Override

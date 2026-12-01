@@ -108,7 +108,7 @@ public class Etapa1UnitTest {
         nuevo.setCorreo("cliente@ejemplo.com");
         nuevo.setTelefono("5559876543");
         nuevo.setRol(Usuario.ROL_CLIENTE);
-        nuevo.setContrasena("Cliente#2026");
+        nuevo.setContrasenaHash("Cliente#2026");
         nuevo.setCuentaActiva(true);
 
         AtomicBoolean registroExitoso = new AtomicBoolean(false);
@@ -127,7 +127,7 @@ public class Etapa1UnitTest {
         Usuario duplicado = new Usuario();
         duplicado.setNombre("Otro");
         duplicado.setCorreo("cliente@ejemplo.com");
-        duplicado.setContrasena("Cliente#2026");
+        duplicado.setContrasenaHash("Cliente#2026");
         AtomicReference<String> errorDuplicado = new AtomicReference<>();
         repo.registrarUsuario(duplicado, new Callback<Usuario>() {
             @Override

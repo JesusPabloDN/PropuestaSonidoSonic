@@ -8,6 +8,7 @@ import com.example.propuestasonidosonic.data.SessionManager;
 import com.example.propuestasonidosonic.data.UsuarioRepository;
 import com.example.propuestasonidosonic.model.Usuario;
 import com.example.propuestasonidosonic.util.Config;
+import com.example.propuestasonidosonic.util.ContrasenaHash;
 import com.example.propuestasonidosonic.util.PasswordValidator;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.MetadataChanges;
@@ -21,6 +22,8 @@ import java.util.regex.Pattern;
 public class InMemoryUsuarioRepository implements UsuarioRepository {
     public static final String COLECCION_USUARIOS = "usuarios";
     private static final String SEED_SOCIO_ID = "socio-seed-0001";
+    /** Campo de versiones anteriores que guardaba la contraseña en texto plano. */
+    static final String CAMPO_CONTRASENA_ANTIGUA = "contrasena";
     private static final Pattern EMAIL_PATTERN = Pattern.compile("^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$");
 
     private final List<Usuario> usuarios = new ArrayList<>();
@@ -42,7 +45,7 @@ public class InMemoryUsuarioRepository implements UsuarioRepository {
         seedSocio.setCorreo(Config.CUENTA_SOCIO_CORREO);
         seedSocio.setTelefono(Config.CUENTA_SOCIO_TELEFONO);
         seedSocio.setRol(Usuario.ROL_SOCIO);
-        seedSocio.setContrasena(Config.CUENTA_SOCIO_CONTRASENA);
+        seedSocio.setContrasenaHash(ContrasenaHash.generar(Config.CUENTA_SOCIO_CONTRASENA));
         seedSocio.setCuentaActiva(true);
         seedSocio.setFechaAlta(System.currentTimeMillis());
         usuarios.add(seedSocio);
@@ -59,12 +62,21 @@ public class InMemoryUsuarioRepository implements UsuarioRepository {
                     }
                     synchronized (InMemoryUsuarioRepository.this) {
                         List<Usuario> remotos = new ArrayList<>();
+                        List<Usuario> porMigrar = new ArrayList<>();
                         boolean existeSocioSeed = false;
                         for (DocumentSnapshot doc : snapshots.getDocuments()) {
                             Usuario u = doc.toObject(Usuario.class);
                             if (u != null) {
                                 if (u.getId() == null || u.getId().trim().isEmpty()) {
                                     u.setId(doc.getId());
+                                }
+                                // Documentos antiguos: la contraseña venía en texto plano en "contrasena"
+                                String antigua = doc.getString(CAMPO_CONTRASENA_ANTIGUA);
+                                if (antigua != null) {
+                                    if (!ContrasenaHash.esHash(u.getContrasenaHash())) {
+                                        u.setContrasenaHash(ContrasenaHash.generar(antigua));
+                                    }
+                                    porMigrar.add(u);
                                 }
                                 if (Config.CUENTA_SOCIO_CORREO.equalsIgnoreCase(u.getCorreo())
                                         || SEED_SOCIO_ID.equals(u.getId())) {
@@ -82,6 +94,14 @@ public class InMemoryUsuarioRepository implements UsuarioRepository {
                         usuarios.clear();
                         usuarios.addAll(remotos);
                         notificarCambios();
+
+                        // Reescribe los documentos antiguos: set() reemplaza el documento completo
+                        // y así desaparece el campo con la contraseña en texto plano
+                        if (!snapshots.getMetadata().isFromCache()) {
+                            for (Usuario u : porMigrar) {
+                                guardarEnFirestore(u);
+                            }
+                        }
 
                         if (sessionManager != null && sessionManager.getUsuarioActual() != null) {
                             String actualId = sessionManager.getUsuarioActual().getId();
@@ -191,6 +211,10 @@ public class InMemoryUsuarioRepository implements UsuarioRepository {
                 }
             }
         }
+        // Si la contraseña llega sin convertir (texto plano) se guarda su hash
+        if (usuario.getContrasenaHash() != null && !ContrasenaHash.esHash(usuario.getContrasenaHash())) {
+            usuario.setContrasenaHash(ContrasenaHash.generar(usuario.getContrasenaHash()));
+        }
         usuarios.add(usuario);
         guardarEnFirestore(usuario);
         notificarCambios();
@@ -234,7 +258,7 @@ public class InMemoryUsuarioRepository implements UsuarioRepository {
             return;
         }
         for (Usuario u : usuarios) {
-            if (correo.trim().equalsIgnoreCase(u.getCorreo()) && contrasena.equals(u.getContrasena())) {
+            if (correo.trim().equalsIgnoreCase(u.getCorreo()) && ContrasenaHash.verificar(contrasena, u.getContrasenaHash())) {
                 if (!u.isCuentaActiva()) {
                     if (callback != null) callback.onError(ERROR_CUENTA_DESHABILITADA);
                     return;
@@ -312,7 +336,7 @@ public class InMemoryUsuarioRepository implements UsuarioRepository {
         nuevo.setNombre(nuevo.getNombre().trim());
         nuevo.setCorreo(correo.toLowerCase(Locale.ROOT));
         nuevo.setTelefono(tel);
-        nuevo.setContrasena(contrasena);
+        nuevo.setContrasenaHash(ContrasenaHash.generar(contrasena));
         nuevo.setCuentaActiva(true);
         nuevo.setFechaAlta(System.currentTimeMillis());
 
@@ -371,7 +395,7 @@ public class InMemoryUsuarioRepository implements UsuarioRepository {
                 if (callback != null) callback.onError("La contraseña no cumple con los requisitos de seguridad");
                 return;
             }
-            target.setContrasena(nuevaContrasena);
+            target.setContrasenaHash(ContrasenaHash.generar(nuevaContrasena));
         }
 
         // Validar y actualizar estado si llega
@@ -475,7 +499,7 @@ public class InMemoryUsuarioRepository implements UsuarioRepository {
             return;
         }
 
-        if (contrasenaActual == null || !contrasenaActual.equals(target.getContrasena())) {
+        if (contrasenaActual == null || !ContrasenaHash.verificar(contrasenaActual, target.getContrasenaHash())) {
             if (callback != null) callback.onError("La contraseña actual es incorrecta");
             return;
         }
@@ -490,7 +514,7 @@ public class InMemoryUsuarioRepository implements UsuarioRepository {
             return;
         }
 
-        target.setContrasena(contrasenaNueva);
+        target.setContrasenaHash(ContrasenaHash.generar(contrasenaNueva));
 
         guardarEnFirestore(target);
 

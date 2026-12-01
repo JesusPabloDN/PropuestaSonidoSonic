@@ -29,6 +29,7 @@ import com.example.propuestasonidosonic.util.ModeloUtils;
 import com.example.propuestasonidosonic.util.Reloj;
 import com.example.propuestasonidosonic.util.RelojSistema;
 import com.example.propuestasonidosonic.util.TiempoUtils;
+import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 
@@ -43,6 +44,10 @@ import java.util.UUID;
 
 public class InMemoryPedidoRepository implements PedidoRepository {
     public static final String COLECCION_PEDIDOS = "pedidos";
+    /** Contador compartido del folio: documento contadores/pedidos con el campo ultimoFolio. */
+    public static final String COLECCION_CONTADORES = "contadores";
+    public static final String DOC_CONTADOR_PEDIDOS = "pedidos";
+    public static final String CAMPO_ULTIMO_FOLIO = "ultimoFolio";
 
     private final List<Pedido> pedidos = new ArrayList<>();
     private final MutableLiveData<List<Pedido>> pedidosLiveData = new MutableLiveData<>(new ArrayList<>());
@@ -317,7 +322,6 @@ public class InMemoryPedidoRepository implements PedidoRepository {
 
         Pedido pedido = new Pedido();
         pedido.setId(UUID.randomUUID().toString());
-        pedido.setNumero(consecutivoNumero++);
         pedido.setPaqueteId(paquete.getId());
         pedido.setPaqueteNombre(paquete.getNombre());
         pedido.setCanalOrigen(origen);
@@ -357,9 +361,64 @@ public class InMemoryPedidoRepository implements PedidoRepository {
         pedido.setFechaCreacion(ahora);
         pedido.setFechaActualizacion(ahora);
 
+        if (firestore == null) {
+            // Sin Firestore (pruebas): el folio sale del consecutivo local
+            pedido.setNumero(consecutivoNumero++);
+            registrarPedidoNuevo(pedido, callback);
+        } else {
+            asignarFolioYGuardar(pedido, callback);
+        }
+    }
+
+    /**
+     * Toma el siguiente folio del contador compartido contadores/pedidos dentro de una transacción
+     * de Firestore y guarda el pedido en la misma transacción. Si dos teléfonos registran un pedido
+     * al mismo tiempo, Firestore repite la transacción del segundo y cada uno recibe un folio distinto.
+     * Requiere conexión: sin internet la transacción falla y el pedido no se registra.
+     */
+    private void asignarFolioYGuardar(Pedido pedido, Callback<Pedido> callback) {
+        // Folio más alto conocido en este teléfono (sirve cuando el contador aún no existe)
+        final long folioLocal = consecutivoNumero - 1;
+        final DocumentReference contadorRef = firestore.collection(COLECCION_CONTADORES).document(DOC_CONTADOR_PEDIDOS);
+        final DocumentReference pedidoRef = firestore.collection(COLECCION_PEDIDOS).document(pedido.getId());
+        final Pedido borrador = new Pedido(pedido);
+
+        firestore.runTransaction(transaccion -> {
+            DocumentSnapshot contador = transaccion.get(contadorRef);
+            Long ultimo = contador.exists() ? contador.getLong(CAMPO_ULTIMO_FOLIO) : null;
+            long siguiente = Math.max(ultimo != null ? ultimo : 0L, folioLocal) + 1;
+
+            Map<String, Object> datosContador = new HashMap<>();
+            datosContador.put(CAMPO_ULTIMO_FOLIO, siguiente);
+            datosContador.put("fechaActualizacion", borrador.getFechaCreacion());
+            transaccion.set(contadorRef, datosContador);
+
+            Pedido conFolio = new Pedido(borrador);
+            conFolio.setNumero(siguiente);
+            transaccion.set(pedidoRef, conFolio);
+            return siguiente;
+        }).addOnSuccessListener(folio -> {
+            synchronized (InMemoryPedidoRepository.this) {
+                pedido.setNumero(folio);
+                if (folio >= consecutivoNumero) {
+                    consecutivoNumero = folio + 1;
+                }
+                registrarPedidoNuevo(pedido, callback);
+            }
+        }).addOnFailureListener(e -> {
+            if (callback != null) {
+                callback.onError("No se pudo registrar el pedido. Revisa tu conexión a internet e inténtalo de nuevo.");
+            }
+        });
+    }
+
+    private void registrarPedidoNuevo(Pedido pedido, Callback<Pedido> callback) {
+        long ahora = reloj.ahora();
+        // El listener de Firestore pudo agregarlo ya al confirmar la transacción
+        pedidos.removeIf(p -> pedido.getId().equals(p.getId()));
         pedidos.add(pedido);
         reasignarUnidadesInterno(ahora);
-        if (!desdeApp) {
+        if (!Pedido.ORIGEN_APP.equals(pedido.getCanalOrigen())) {
             crearEventoSiFalta(pedido);
         }
         guardarEnFirestore(pedido);

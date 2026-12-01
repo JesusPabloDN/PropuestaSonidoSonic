@@ -20,7 +20,9 @@ final class MigracionPedidos {
     private static final String[] CAMPOS_OBSOLETOS = {
             "anticipoRequerido", "anticipoPagado", "metodoAnticipo", "fechaAnticipo",
             "reembolsoMonto", "vencimientoApartadoMillis", "requiereRevision",
-            "cobrado", "fechaCobro"
+            "cobrado", "fechaCobro",
+            // Lista de partidas que nunca se llenó (el pedido se arma con los componentes del paquete)
+            "partidas"
     };
 
     private MigracionPedidos() {}

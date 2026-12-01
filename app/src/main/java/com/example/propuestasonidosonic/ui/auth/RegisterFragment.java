@@ -23,6 +23,7 @@ import com.example.propuestasonidosonic.data.AppContainer;
 import com.example.propuestasonidosonic.data.Callback;
 import com.example.propuestasonidosonic.data.UsuarioRepository;
 import com.example.propuestasonidosonic.model.Usuario;
+import com.example.propuestasonidosonic.util.ContrasenaHash;
 import com.example.propuestasonidosonic.util.PasswordValidator;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.TextInputEditText;
@@ -163,7 +164,7 @@ public class RegisterFragment extends Fragment {
         nuevoUsuario.setCorreo(correo);
         nuevoUsuario.setTelefono(telefono);
         nuevoUsuario.setRol(Usuario.ROL_CLIENTE);
-        nuevoUsuario.setContrasena(contrasena);
+        nuevoUsuario.setContrasenaHash(ContrasenaHash.generar(contrasena));
         nuevoUsuario.setCuentaActiva(true);
         nuevoUsuario.setFechaAlta(System.currentTimeMillis());
 

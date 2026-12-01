@@ -104,7 +104,7 @@ public class Etapa7UnitTest {
         assertNotNull(original);
         String correoOriginal = original.getCorreo();
         String rolOriginal = original.getRol();
-        String passOriginal = original.getContrasena();
+        String passOriginal = original.getContrasenaHash();
         boolean activaOriginal = original.isCuentaActiva();
 
         AtomicReference<Usuario> usuarioActualizadoRef = new AtomicReference<>();
@@ -126,7 +126,7 @@ public class Etapa7UnitTest {
         assertEquals("7471234567", actualizado.getTelefono());
         assertEquals(correoOriginal, actualizado.getCorreo());
         assertEquals(rolOriginal, actualizado.getRol());
-        assertEquals(passOriginal, actualizado.getContrasena());
+        assertEquals(passOriginal, actualizado.getContrasenaHash());
         assertEquals(activaOriginal, actualizado.isCuentaActiva());
 
         // Verificar que en el repositorio se persistió
