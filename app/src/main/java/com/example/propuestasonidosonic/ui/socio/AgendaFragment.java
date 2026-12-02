@@ -31,7 +31,7 @@ import com.example.propuestasonidosonic.util.Config;
 import com.example.propuestasonidosonic.util.FormatUtils;
 import com.example.propuestasonidosonic.util.TiempoUtils;
 import com.google.android.material.button.MaterialButton;
-import com.google.android.material.button.MaterialButtonToggleGroup;
+import com.google.android.material.tabs.TabLayout;
 
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -57,10 +57,12 @@ public class AgendaFragment extends Fragment implements CalendarioAdapter.OnDiaC
     private ImageButton btnMesSiguiente;
     private MaterialButton btnHoy;
     private RecyclerView rvCalendario;
-    private MaterialButtonToggleGroup toggleVista;
+    private TabLayout tabsVista;
+    private TextView tvContadorEventos;
+    private TextView tvEmptyAgendaDetalle;
     private TextView tvTituloLista;
     private RecyclerView rvEventosAgenda;
-    private LinearLayout layoutEmptyAgenda;
+    private View layoutEmptyAgenda;
     private TextView tvEmptyAgendaMensaje;
 
     private CalendarioAdapter calendarioAdapter;
@@ -137,7 +139,9 @@ public class AgendaFragment extends Fragment implements CalendarioAdapter.OnDiaC
         btnMesSiguiente = view.findViewById(R.id.btnMesSiguiente);
         btnHoy = view.findViewById(R.id.btnHoy);
         rvCalendario = view.findViewById(R.id.rvCalendario);
-        toggleVista = view.findViewById(R.id.toggleVista);
+        tabsVista = view.findViewById(R.id.tabsVista);
+        tvContadorEventos = view.findViewById(R.id.tvContadorEventos);
+        tvEmptyAgendaDetalle = view.findViewById(R.id.tvEmptyAgendaDetalle);
         tvTituloLista = view.findViewById(R.id.tvTituloLista);
         rvEventosAgenda = view.findViewById(R.id.rvEventosAgenda);
         layoutEmptyAgenda = view.findViewById(R.id.layoutEmptyAgenda);
@@ -186,17 +190,24 @@ public class AgendaFragment extends Fragment implements CalendarioAdapter.OnDiaC
     }
 
     private void configurarToggleVista() {
-        if (vistaActual == VISTA_MES) {
-            toggleVista.check(R.id.btnVistaMes);
-        } else {
-            toggleVista.check(R.id.btnVistaDia);
+        // Pestaña 0 = Día, 1 = Mes
+        TabLayout.Tab tab = tabsVista.getTabAt(vistaActual == VISTA_MES ? 1 : 0);
+        if (tab != null) {
+            tab.select();
         }
 
-        toggleVista.addOnButtonCheckedListener((group, checkedId, isChecked) -> {
-            if (isChecked) {
-                vistaActual = (checkedId == R.id.btnVistaMes) ? VISTA_MES : VISTA_DIA;
+        tabsVista.addOnTabSelectedListener(new TabLayout.OnTabSelectedListener() {
+            @Override
+            public void onTabSelected(TabLayout.Tab tab) {
+                vistaActual = tab.getPosition() == 1 ? VISTA_MES : VISTA_DIA;
                 actualizarListaEventos();
             }
+
+            @Override
+            public void onTabUnselected(TabLayout.Tab tab) {}
+
+            @Override
+            public void onTabReselected(TabLayout.Tab tab) {}
         });
     }
 
@@ -221,7 +232,7 @@ public class AgendaFragment extends Fragment implements CalendarioAdapter.OnDiaC
         if (!isAdded()) return;
 
         // Título del mes
-        tvMes.setText(FormatUtils.mesAnio(anioMostrado, mesMostrado0));
+        tvMes.setText(FormatUtils.mesAnioTitulo(anioMostrado, mesMostrado0));
 
         // Celdas del mes
         List<Long> celdas = AgendaUtils.celdasDelMes(anioMostrado, mesMostrado0);
@@ -244,16 +255,19 @@ public class AgendaFragment extends Fragment implements CalendarioAdapter.OnDiaC
         long ahora = System.currentTimeMillis();
 
         if (vistaActual == VISTA_DIA) {
-            tvTituloLista.setText(FormatUtils.fechaLarga(diaSeleccionadoMillis));
+            tvTituloLista.setText(FormatUtils.capitalizar(FormatUtils.fechaEncabezadoMes(diaSeleccionadoMillis)));
 
             Map<String, List<Pedido>> agrupados = AgendaUtils.agruparPorDia(listaPedidosCache, ahora);
             String claveDia = TiempoUtils.claveDia(diaSeleccionadoMillis);
             List<Pedido> pedidosDia = agrupados.get(claveDia);
+            int totalDia = pedidosDia != null ? pedidosDia.size() : 0;
+            tvContadorEventos.setText(getResources().getQuantityString(R.plurals.contador_eventos, totalDia, totalDia));
 
             if (pedidosDia == null || pedidosDia.isEmpty()) {
                 rvEventosAgenda.setVisibility(View.GONE);
                 layoutEmptyAgenda.setVisibility(View.VISIBLE);
                 tvEmptyAgendaMensaje.setText(R.string.empty_agenda_dia);
+                tvEmptyAgendaDetalle.setText(R.string.empty_agenda_dia_detalle);
                 eventosAdapter.setEventosDelDia(null);
             } else {
                 layoutEmptyAgenda.setVisibility(View.GONE);
@@ -264,14 +278,15 @@ public class AgendaFragment extends Fragment implements CalendarioAdapter.OnDiaC
             // Modo Mes
             List<Pedido> pedidosMes = AgendaUtils.delMes(listaPedidosCache, anioMostrado, mesMostrado0, ahora);
             int totalEventos = pedidosMes.size();
-            String mesNombre = FormatUtils.mesAnio(anioMostrado, mesMostrado0);
             String textoContador = getResources().getQuantityString(R.plurals.contador_eventos, totalEventos, totalEventos);
-            tvTituloLista.setText(getString(R.string.titulo_agenda_mes_formato, mesNombre, textoContador));
+            tvTituloLista.setText(FormatUtils.mesAnioTitulo(anioMostrado, mesMostrado0));
+            tvContadorEventos.setText(textoContador);
 
             if (pedidosMes.isEmpty()) {
                 rvEventosAgenda.setVisibility(View.GONE);
                 layoutEmptyAgenda.setVisibility(View.VISIBLE);
                 tvEmptyAgendaMensaje.setText(R.string.empty_agenda_mes);
+                tvEmptyAgendaDetalle.setText(R.string.empty_agenda_mes_detalle);
                 eventosAdapter.setEventosDelMesAgrupados(null);
             } else {
                 layoutEmptyAgenda.setVisibility(View.GONE);

@@ -422,7 +422,8 @@ public class DashboardFragment extends Fragment {
             cal.add(Calendar.MONTH, 1);
         }
         graficaIngresosMes.setDatos(etiquetas, valores, textos, MESES_GRAFICA - 1);
-        tvIngresosPeriodo.setText(getString(R.string.dash_ingresos_periodo, FormatUtils.formatoMoneda(total)));
+        tvIngresosPeriodo.setText(FormatUtils.formatoMoneda(total));
+        tvIngresosPeriodo.setContentDescription(getString(R.string.dash_ingresos_periodo, FormatUtils.formatoMoneda(total)));
     }
 
     private String montoCompacto(double monto) {

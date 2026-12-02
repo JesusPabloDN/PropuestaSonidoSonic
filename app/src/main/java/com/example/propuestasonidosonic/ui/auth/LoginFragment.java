@@ -1,5 +1,8 @@
 package com.example.propuestasonidosonic.ui.auth;
 
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextUtils;
@@ -23,8 +26,13 @@ import com.example.propuestasonidosonic.data.AppContainer;
 import com.example.propuestasonidosonic.data.Callback;
 import com.example.propuestasonidosonic.data.SessionManager;
 import com.example.propuestasonidosonic.data.UsuarioRepository;
+import com.example.propuestasonidosonic.domain.ContactoUtils;
 import com.example.propuestasonidosonic.model.Usuario;
+import com.example.propuestasonidosonic.util.Config;
+import com.example.propuestasonidosonic.util.PasswordValidator;
 import com.google.android.material.button.MaterialButton;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.tabs.TabLayout;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
@@ -43,6 +51,8 @@ public class LoginFragment extends Fragment {
     private TextInputEditText etContrasena;
     private MaterialButton btnIniciarSesion;
     private TextView tvIrARegistro;
+    private View layoutRegistro;
+    private MaterialButton btnOlvideContrasena;
 
     private UsuarioRepository usuarioRepository;
     private SessionManager sessionManager;
@@ -77,6 +87,8 @@ public class LoginFragment extends Fragment {
         etContrasena = view.findViewById(R.id.etContrasena);
         btnIniciarSesion = view.findViewById(R.id.btnIniciarSesion);
         tvIrARegistro = view.findViewById(R.id.tvIrARegistro);
+        layoutRegistro = view.findViewById(R.id.layoutRegistro);
+        btnOlvideContrasena = view.findViewById(R.id.btnOlvideContrasena);
 
         configurarTabs();
         configurarLimpiezaErrores();
@@ -96,6 +108,23 @@ public class LoginFragment extends Fragment {
             NavController navController = Navigation.findNavController(v);
             navController.navigate(R.id.action_login_to_register);
         });
+
+        btnOlvideContrasena.setOnClickListener(v -> pedirAyudaPorWhatsApp());
+    }
+
+    /** Abre WhatsApp al negocio con un mensaje listo; si el cliente ya escribió un correo válido, se agrega. */
+    private void pedirAyudaPorWhatsApp() {
+        String correo = etCorreo.getText() != null ? etCorreo.getText().toString().trim() : "";
+        if (!Patterns.EMAIL_ADDRESS.matcher(correo).matches()) {
+            correo = "";
+        }
+        String url = ContactoUtils.urlWhatsApp(Config.NEGOCIO_WHATSAPP, ContactoUtils.mensajeOlvideContrasena(correo));
+        Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+        try {
+            startActivity(intent);
+        } catch (ActivityNotFoundException | SecurityException e) {
+            Snackbar.make(requireView(), R.string.msg_no_app, Snackbar.LENGTH_SHORT).show();
+        }
     }
 
     private void configurarTabs() {
@@ -129,12 +158,11 @@ public class LoginFragment extends Fragment {
         });
     }
 
+    /** Registro y "¿Olvidaste tu contraseña?" solo aparecen en la pestaña Cliente. */
     private void actualizarVisibilidadRegistro(int position) {
-        if (position == TAB_INDEX_CLIENTE) {
-            tvIrARegistro.setVisibility(View.VISIBLE);
-        } else {
-            tvIrARegistro.setVisibility(View.GONE);
-        }
+        int visibilidad = position == TAB_INDEX_CLIENTE ? View.VISIBLE : View.GONE;
+        layoutRegistro.setVisibility(visibilidad);
+        btnOlvideContrasena.setVisibility(visibilidad);
     }
 
     @Override
@@ -171,6 +199,79 @@ public class LoginFragment extends Fragment {
             default:
                 return Usuario.ROL_CLIENTE;
         }
+    }
+
+    /** Inicia la sesión y navega al grafo del rol. */
+    private void entrar(Usuario usuario) {
+        if (!isAdded()) return;
+        sessionManager.iniciarSesion(usuario);
+        if (getView() != null) {
+            NavController navController = Navigation.findNavController(getView());
+            if (Usuario.ROL_SOCIO.equals(usuario.getRol())) {
+                navController.navigate(R.id.action_login_to_socio_graph);
+            } else if (Usuario.ROL_CLIENTE.equals(usuario.getRol())) {
+                navController.navigate(R.id.action_login_to_cliente_graph);
+            } else {
+                navController.navigate(R.id.action_login_to_asistente_graph);
+            }
+        }
+    }
+
+    /**
+     * Pide la nueva contraseña cuando el cliente entró con la temporal que le dio un socio.
+     * El diálogo no se cierra hasta que la nueva contraseña es válida; "Cancelar" no inicia sesión.
+     */
+    private void mostrarDialogoNuevaContrasena(Usuario usuario, String contrasenaTemporal) {
+        if (!isAdded()) return;
+        View vista = LayoutInflater.from(requireContext()).inflate(R.layout.dialog_nueva_contrasena, null, false);
+        TextInputLayout tilNueva = vista.findViewById(R.id.tilNuevaContrasena);
+        TextInputEditText etNueva = vista.findViewById(R.id.etNuevaContrasena);
+        TextInputLayout tilConfirmar = vista.findViewById(R.id.tilConfirmarContrasena);
+        TextInputEditText etConfirmar = vista.findViewById(R.id.etConfirmarContrasena);
+
+        androidx.appcompat.app.AlertDialog dialogo = new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.dialog_nueva_contrasena_titulo)
+                .setView(vista)
+                .setCancelable(false)
+                .setNegativeButton(R.string.dialog_cancelar, null)
+                .setPositiveButton(R.string.btn_guardar_y_entrar, null)
+                .create();
+
+        dialogo.setOnShowListener(d -> dialogo.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE)
+                .setOnClickListener(b -> {
+                    String nueva = etNueva.getText() != null ? etNueva.getText().toString().trim() : "";
+                    String confirmar = etConfirmar.getText() != null ? etConfirmar.getText().toString().trim() : "";
+                    tilNueva.setError(null);
+                    tilConfirmar.setError(null);
+                    if (!PasswordValidator.isValid(nueva)) {
+                        tilNueva.setError(getString(R.string.error_contrasena_debil));
+                        return;
+                    }
+                    if (nueva.equals(contrasenaTemporal)) {
+                        tilNueva.setError(getString(R.string.error_contrasena_misma));
+                        return;
+                    }
+                    if (!nueva.equals(confirmar)) {
+                        tilConfirmar.setError(getString(R.string.error_contrasenas_no_coinciden));
+                        return;
+                    }
+                    b.setEnabled(false);
+                    usuarioRepository.cambiarContrasena(usuario.getId(), contrasenaTemporal, nueva, new Callback<Void>() {
+                        @Override
+                        public void onSuccess(Void ignorado) {
+                            dialogo.dismiss();
+                            Usuario actualizado = usuarioRepository.getUsuarioPorId(usuario.getId());
+                            entrar(actualizado != null ? actualizado : usuario);
+                        }
+
+                        @Override
+                        public void onError(String mensaje) {
+                            b.setEnabled(true);
+                            tilNueva.setError(mensaje);
+                        }
+                    });
+                }));
+        dialogo.show();
     }
 
     private void intentarLogin() {
@@ -215,18 +316,13 @@ public class LoginFragment extends Fragment {
                     return;
                 }
 
-                // Iniciar sesión y navegar al grafo correspondiente
-                sessionManager.iniciarSesion(usuario);
-                if (getView() != null) {
-                    NavController navController = Navigation.findNavController(getView());
-                    if (Usuario.ROL_SOCIO.equals(usuario.getRol())) {
-                        navController.navigate(R.id.action_login_to_socio_graph);
-                    } else if (Usuario.ROL_CLIENTE.equals(usuario.getRol())) {
-                        navController.navigate(R.id.action_login_to_cliente_graph);
-                    } else {
-                        navController.navigate(R.id.action_login_to_asistente_graph);
-                    }
+                // Entró con una contraseña temporal: primero elige una nueva
+                if (usuario.isDebeCambiarContrasena()) {
+                    mostrarDialogoNuevaContrasena(usuario, contrasena);
+                    return;
                 }
+
+                entrar(usuario);
             }
 
             @Override

@@ -19,7 +19,27 @@
             android:id="@+id/toolbar"
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
-            android:minHeight="?attr/actionBarSize" />
+            android:minHeight="?attr/actionBarSize">
+
+            <!-- Chip con el rol de la cuenta (solo en las pantallas principales) -->
+            <TextView
+                android:id="@+id/tvChipRol"
+                style="@style/Widget.SonidoSonic.ChipRol"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="end|center_vertical"
+                android:layout_marginEnd="@dimen/spacing_medium"
+                android:visibility="gone"
+                app:drawableStartCompat="@drawable/ic_person_16"
+                tools:text="Socio"
+                tools:visibility="visible" />
+
+        </com.google.android.material.appbar.MaterialToolbar>
+
+        <com.google.android.material.divider.MaterialDivider
+            android:id="@+id/dividerToolbar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
 
         <!-- Host de Fragmentos de Navegación -->
         <androidx.fragment.app.FragmentContainerView

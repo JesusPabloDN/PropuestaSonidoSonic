@@ -7,85 +7,114 @@
     android:layout_height="wrap_content"
     android:layout_marginStart="@dimen/spacing_medium"
     android:layout_marginEnd="@dimen/spacing_medium"
-    android:layout_marginBottom="@dimen/spacing_small"
+    android:layout_marginBottom="12dp"
     android:clickable="true"
     android:focusable="true">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:gravity="center_vertical"
-        android:padding="@dimen/spacing_small"
-        android:minHeight="@dimen/touch_target_min">
-
-        <com.google.android.material.imageview.ShapeableImageView
-            android:id="@+id/ivEquipoFoto"
-            android:layout_width="72dp"
-            android:layout_height="72dp"
-            android:scaleType="centerCrop"
-            app:shapeAppearanceOverlay="@style/RoundedImageView72"
-            android:contentDescription="@string/nav_inventario"
-            tools:src="@drawable/bocinajbl" />
+        android:orientation="vertical"
+        android:padding="@dimen/spacing_medium">
 
         <LinearLayout
-            android:layout_width="0dp"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:layout_marginStart="@dimen/spacing_medium"
-            android:orientation="vertical">
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <!-- Ícono de la categoría en círculo tonal (o la foto del equipo si tiene) -->
+            <com.google.android.material.imageview.ShapeableImageView
+                android:id="@+id/ivEquipoFoto"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="@drawable/bg_circulo_tonal"
+                android:contentDescription="@string/nav_inventario"
+                android:padding="10dp"
+                android:scaleType="fitCenter"
+                app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Full"
+                tools:src="@drawable/bocinajbl" />
 
             <LinearLayout
-                android:layout_width="match_parent"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical">
+                android:layout_marginStart="12dp"
+                android:layout_marginEnd="@dimen/spacing_small"
+                android:layout_weight="1"
+                android:orientation="vertical">
 
                 <TextView
                     android:id="@+id/tvNombreUnidad"
-                    android:layout_width="0dp"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:maxLines="2"
                     android:textAppearance="?attr/textAppearanceTitleMedium"
                     android:textColor="?attr/colorOnSurface"
-                    tools:text="Bocina JBL 15&quot; (3)" />
+                    tools:text="Bocina (1)" />
+
+                <TextView
+                    android:id="@+id/tvCategoriaPrecio"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:textAppearance="?attr/textAppearanceBodySmall"
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    tools:text="Bocinas" />
+
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="end"
+                android:orientation="vertical">
 
                 <TextView
                     android:id="@+id/tvEstadoBadge"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:textAppearance="?attr/textAppearanceTitleSmall"
-                    android:paddingStart="8dp"
-                    android:paddingEnd="8dp"
-                    android:paddingTop="3dp"
-                    android:paddingBottom="3dp"
                     android:background="@drawable/bg_badge_rounded"
+                    android:paddingStart="8dp"
+                    android:paddingTop="3dp"
+                    android:paddingEnd="8dp"
+                    android:paddingBottom="3dp"
+                    android:textAppearance="?attr/textAppearanceLabelMedium"
                     android:textColor="?attr/colorOnEstadoDisponibleContainer"
                     tools:text="Disponible" />
 
+                <TextView
+                    android:id="@+id/tvPrecioEquipo"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:textAppearance="@style/TextAppearance.SonidoSonic.Monto"
+                    android:textColor="?attr/colorPrimary"
+                    tools:text="$500.00" />
+
             </LinearLayout>
 
-            <TextView
-                android:id="@+id/tvCategoriaPrecio"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_tiny"
-                android:textAppearance="?attr/textAppearanceBodyMedium"
-                android:textColor="?attr/colorOnSurfaceVariant"
-                tools:text="Bocinas · $500 por evento" />
-
-            <TextView
-                android:id="@+id/tvProximaReserva"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_tiny"
-                android:textAppearance="?attr/textAppearanceBodyMedium"
-                android:textColor="?attr/colorOnSurface"
-                android:visibility="gone"
-                tools:visibility="visible"
-                tools:text="Próxima reserva: sáb 15 oct 2026 · Boda de Ana" />
-
         </LinearLayout>
+
+        <!-- Próxima reserva en una píldora con ícono de calendario -->
+        <TextView
+            android:id="@+id/tvProximaReserva"
+            style="@style/Widget.SonidoSonic.Etiqueta"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:drawablePadding="6dp"
+            android:ellipsize="end"
+            android:gravity="center_vertical"
+            android:maxLines="1"
+            android:paddingTop="5dp"
+            android:paddingBottom="5dp"
+            android:textColor="?attr/colorOnSurface"
+            android:visibility="gone"
+            app:drawableStartCompat="@drawable/ic_calendar_16"
+            app:drawableTint="?attr/colorOnSurfaceVariant"
+            tools:text="Próxima reserva: 3 dic 2026 · Evento Prueba 1"
+            tools:visibility="visible" />
 
     </LinearLayout>
 

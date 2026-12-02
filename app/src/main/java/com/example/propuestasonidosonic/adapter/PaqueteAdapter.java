@@ -1,6 +1,7 @@
 package com.example.propuestasonidosonic.adapter;
 
 import android.content.Context;
+import android.content.res.ColorStateList;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -8,6 +9,7 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
+import androidx.core.widget.ImageViewCompat;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -178,19 +180,24 @@ public class PaqueteAdapter extends RecyclerView.Adapter<PaqueteAdapter.PaqueteV
                 }
             }
 
-            tvResumen.setText(context.getString(R.string.paquete_resumen_formato, totalPiezas, tipos));
-            tvPrecio.setText(context.getString(R.string.paquete_precio_formato, FormatUtils.formatoMoneda(paquete.getPrecio())));
+            String piezasTxt = context.getResources().getQuantityString(R.plurals.paquete_piezas, totalPiezas, totalPiezas);
+            String tiposTxt = context.getResources().getQuantityString(R.plurals.paquete_tipos_equipo, tipos, tipos);
+            tvResumen.setText(context.getString(R.string.paquete_resumen_corto, piezasTxt, tiposTxt));
+            tvPrecio.setText(FormatUtils.formatoMoneda(paquete.getPrecio()));
             String operTxt = context.getString(R.string.operadores_n_formato, paquete.getOperadoresRequeridos());
-            tvDetalle.setText(context.getString(R.string.paquete_detalle_formato, paquete.getDuracionBaseHoras(), operTxt));
+            tvDetalle.setText(context.getString(R.string.paquete_detalle_corto, paquete.getDuracionBaseHoras(), operTxt));
             tvComponentes.setText(compResumen.toString());
+            tvComponentes.setVisibility(compResumen.length() > 0 ? View.VISIBLE : View.GONE);
 
             // Imagen = categoría del componente de mayor precio
             int drawableId = CategoriaEquipo.getImagenPorDefecto(categoriaMayorPrecio);
             Glide.with(context)
                     .load(drawableId)
                     .theme(ivImagen.getContext().getTheme())
-                    .centerCrop()
+                    .fitCenter()
                     .into(ivImagen);
+            ImageViewCompat.setImageTintList(ivImagen, ColorStateList.valueOf(MaterialColors.getColor(
+                    ivImagen, com.google.android.material.R.attr.colorOnSecondaryContainer)));
 
             // Regla de Stock insuficiente
             if (modeloFaltante != null) {

@@ -5,67 +5,85 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="?attr/selectableItemBackground"
-    android:gravity="center_vertical"
-    android:orientation="horizontal"
-    android:padding="@dimen/spacing_large">
+    android:orientation="vertical"
+    android:paddingStart="20dp"
+    android:paddingTop="@dimen/spacing_medium"
+    android:paddingEnd="20dp"
+    android:paddingBottom="@dimen/spacing_medium">
 
-    <ImageView
-        android:id="@+id/ivAvisoIcono"
-        android:layout_width="56dp"
-        android:layout_height="56dp"
-        android:background="@drawable/bg_icono_aviso"
-        android:importantForAccessibility="no"
-        android:padding="14dp"
-        app:tint="?attr/colorOnPrimary"
-        tools:src="@drawable/ic_calendar_month_24" />
-
+    <!-- Ícono pequeño con anillo y etiqueta ("Próximo evento") -->
     <LinearLayout
-        android:layout_width="0dp"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/spacing_medium"
-        android:layout_weight="1"
-        android:orientation="vertical">
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <ImageView
+            android:id="@+id/ivAvisoIcono"
+            android:layout_width="34dp"
+            android:layout_height="34dp"
+            android:background="@drawable/bg_icono_aviso"
+            android:importantForAccessibility="no"
+            android:padding="8dp"
+            app:tint="?attr/colorOnPrimary"
+            tools:src="@drawable/ic_calendar_month_24" />
 
         <TextView
             android:id="@+id/tvAvisoEtiqueta"
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:layout_weight="1"
             android:textAppearance="?attr/textAppearanceLabelMedium"
             android:textColor="?attr/colorOnPrimary"
             tools:text="Próximo evento" />
 
-        <TextView
-            android:id="@+id/tvAvisoTitulo"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            android:ellipsize="end"
-            android:maxLines="2"
-            android:textAppearance="?attr/textAppearanceTitleLarge"
-            android:textColor="?attr/colorOnPrimary"
-            tools:text="Boda de Mariana y Carlos" />
-
-        <TextView
-            android:id="@+id/tvAvisoDetalle"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/spacing_tiny"
-            android:ellipsize="end"
-            android:maxLines="2"
-            android:textAppearance="?attr/textAppearanceBodyMedium"
-            android:textColor="?attr/colorOnPrimary"
-            tools:text="sáb 5 dic · 18:00–23:00 · Mariana López" />
-
-        <TextView
-            android:id="@+id/tvAvisoAccion"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/spacing_small"
-            android:drawablePadding="@dimen/spacing_tiny"
-            android:textAppearance="?attr/textAppearanceLabelLarge"
-            android:textColor="?attr/colorOnPrimary"
-            tools:text="Ver pedido" />
-
     </LinearLayout>
+
+    <TextView
+        android:id="@+id/tvAvisoTitulo"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/spacing_small"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:textAppearance="?attr/textAppearanceHeadlineSmall"
+        android:textColor="?attr/colorOnPrimary"
+        tools:text="Evento Prueba 1" />
+
+    <TextView
+        android:id="@+id/tvAvisoDetalle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:ellipsize="end"
+        android:maxLines="2"
+        android:textAppearance="?attr/textAppearanceBodyMedium"
+        android:textColor="?attr/colorOnPrimary"
+        tools:text="3 dic 2026 · 10:30–13:00 · José Pérez" />
+
+    <Space
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+    <!-- Acción en píldora a la derecha -->
+    <TextView
+        android:id="@+id/tvAvisoAccion"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="end"
+        android:background="@drawable/bg_accion_aviso"
+        android:drawablePadding="6dp"
+        android:gravity="center_vertical"
+        android:paddingStart="14dp"
+        android:paddingTop="6dp"
+        android:paddingEnd="12dp"
+        android:paddingBottom="6dp"
+        android:textAppearance="?attr/textAppearanceLabelLarge"
+        android:textColor="?attr/colorOnPrimaryContainer"
+        app:drawableEndCompat="@drawable/ic_arrow_forward_16"
+        app:drawableTint="?attr/colorOnPrimaryContainer"
+        tools:text="Ver pedido" />
 
 </LinearLayout>

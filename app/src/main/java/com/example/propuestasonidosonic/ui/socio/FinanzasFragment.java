@@ -25,7 +25,7 @@ import com.example.propuestasonidosonic.model.Pedido;
 import com.example.propuestasonidosonic.util.Config;
 import com.example.propuestasonidosonic.util.FormatUtils;
 import com.google.android.material.button.MaterialButton;
-import com.google.android.material.button.MaterialButtonToggleGroup;
+import com.google.android.material.tabs.TabLayout;
 import com.google.android.material.color.MaterialColors;
 
 import java.util.ArrayList;
@@ -58,7 +58,7 @@ public class FinanzasFragment extends Fragment {
     private TextView tvKpiEfectivo;
     private TextView tvKpiTransferencia;
 
-    private MaterialButtonToggleGroup toggleFiltroFinanzas;
+    private TabLayout tabsFiltroFinanzas;
     private TextView tvEmptyMovimientos;
     private LinearLayout layoutMovimientosContainer;
 
@@ -115,17 +115,16 @@ public class FinanzasFragment extends Fragment {
         tvKpiEfectivo = view.findViewById(R.id.tvKpiEfectivo);
         tvKpiTransferencia = view.findViewById(R.id.tvKpiTransferencia);
 
-        toggleFiltroFinanzas = view.findViewById(R.id.toggleFiltroFinanzas);
+        tabsFiltroFinanzas = view.findViewById(R.id.tabsFiltroFinanzas);
         tvEmptyMovimientos = view.findViewById(R.id.tvEmptyMovimientos);
         layoutMovimientosContainer = view.findViewById(R.id.layoutMovimientosContainer);
 
-        // Configurar selección del toggle según filtroActual
-        if (filtroActual == FinanzasUtils.FILTRO_COBRADOS) {
-            toggleFiltroFinanzas.check(R.id.btnFiltroCobrados);
-        } else if (filtroActual == FinanzasUtils.FILTRO_POR_COBRAR) {
-            toggleFiltroFinanzas.check(R.id.btnFiltroPorCobrar);
-        } else {
-            toggleFiltroFinanzas.check(R.id.btnFiltroTodos);
+        // Pestaña según filtroActual: 0 = Todos, 1 = Cobrados, 2 = Por cobrar
+        int posicion = filtroActual == FinanzasUtils.FILTRO_COBRADOS ? 1
+                : filtroActual == FinanzasUtils.FILTRO_POR_COBRAR ? 2 : 0;
+        TabLayout.Tab tab = tabsFiltroFinanzas.getTabAt(posicion);
+        if (tab != null) {
+            tab.select();
         }
     }
 
@@ -155,16 +154,24 @@ public class FinanzasFragment extends Fragment {
             actualizarUI();
         });
 
-        toggleFiltroFinanzas.addOnButtonCheckedListener((group, checkedId, isChecked) -> {
-            if (!isChecked) return;
-            if (checkedId == R.id.btnFiltroCobrados) {
-                filtroActual = FinanzasUtils.FILTRO_COBRADOS;
-            } else if (checkedId == R.id.btnFiltroPorCobrar) {
-                filtroActual = FinanzasUtils.FILTRO_POR_COBRAR;
-            } else {
-                filtroActual = FinanzasUtils.FILTRO_TODOS;
+        tabsFiltroFinanzas.addOnTabSelectedListener(new TabLayout.OnTabSelectedListener() {
+            @Override
+            public void onTabSelected(TabLayout.Tab tab) {
+                if (tab.getPosition() == 1) {
+                    filtroActual = FinanzasUtils.FILTRO_COBRADOS;
+                } else if (tab.getPosition() == 2) {
+                    filtroActual = FinanzasUtils.FILTRO_POR_COBRAR;
+                } else {
+                    filtroActual = FinanzasUtils.FILTRO_TODOS;
+                }
+                actualizarListaMovimientos();
             }
-            actualizarListaMovimientos();
+
+            @Override
+            public void onTabUnselected(TabLayout.Tab tab) {}
+
+            @Override
+            public void onTabReselected(TabLayout.Tab tab) {}
         });
     }
 
@@ -180,7 +187,7 @@ public class FinanzasFragment extends Fragment {
     private void actualizarUI() {
         if (!isAdded()) return;
 
-        tvMesFinanzas.setText(FormatUtils.mesAnio(anio, mes0));
+        tvMesFinanzas.setText(FormatUtils.mesAnioTitulo(anio, mes0));
 
         // KPIs: lo cobrado (pagos confirmados por un socio) y lo que falta por cobrar
         double[] resumen = FinanzasUtils.resumenMes(todosLosPedidos, anio, mes0);

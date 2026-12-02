@@ -1,6 +1,7 @@
 package com.example.propuestasonidosonic.adapter;
 
 import android.content.Context;
+import android.content.res.ColorStateList;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.view.LayoutInflater;
@@ -10,6 +11,7 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
+import androidx.core.widget.ImageViewCompat;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -20,6 +22,7 @@ import com.example.propuestasonidosonic.model.CategoriaEquipo;
 import com.example.propuestasonidosonic.model.Equipo;
 import com.example.propuestasonidosonic.model.Evento;
 import com.example.propuestasonidosonic.util.FormatUtils;
+import com.google.android.material.color.MaterialColors;
 import com.google.android.material.imageview.ShapeableImageView;
 
 import java.util.ArrayList;
@@ -103,6 +106,7 @@ public class EquipoAdapter extends RecyclerView.Adapter<EquipoAdapter.EquipoView
         private final TextView tvEstadoBadge;
         private final TextView tvCategoriaPrecio;
         private final TextView tvProximaReserva;
+        private final TextView tvPrecioEquipo;
 
         public EquipoViewHolder(@NonNull View itemView) {
             super(itemView);
@@ -111,6 +115,7 @@ public class EquipoAdapter extends RecyclerView.Adapter<EquipoAdapter.EquipoView
             tvEstadoBadge = itemView.findViewById(R.id.tvEstadoBadge);
             tvCategoriaPrecio = itemView.findViewById(R.id.tvCategoriaPrecio);
             tvProximaReserva = itemView.findViewById(R.id.tvProximaReserva);
+            tvPrecioEquipo = itemView.findViewById(R.id.tvPrecioEquipo);
 
             itemView.setOnClickListener(v -> {
                 int pos = getAdapterPosition();
@@ -127,13 +132,18 @@ public class EquipoAdapter extends RecyclerView.Adapter<EquipoAdapter.EquipoView
             String nombreConUnidad = equipo.getNombre() + " (" + equipo.getNumeroUnidad() + ")";
             tvNombreUnidad.setText(nombreConUnidad);
 
-            // Categoría y precio de renta por evento
-            String catPrecio = equipo.getCategoria() + " · " + FormatUtils.formatoMoneda(equipo.getPrecioRenta());
-            tvCategoriaPrecio.setText(catPrecio);
+            // Categoría y, a la derecha, precio de renta por evento
+            tvCategoriaPrecio.setText(equipo.getCategoria());
+            tvPrecioEquipo.setText(FormatUtils.formatoMoneda(equipo.getPrecioRenta()));
 
-            // Foto: fotoUri (Glide) o drawable por defecto de su categoría
+            // Foto: fotoUri (Glide, llena el círculo) o ícono de su categoría sobre el círculo tonal
             int fallbackDrawable = CategoriaEquipo.getImagenPorDefecto(equipo.getCategoria());
-            if (equipo.getFotoUri() != null && !equipo.getFotoUri().trim().isEmpty()) {
+            boolean tieneFoto = equipo.getFotoUri() != null && !equipo.getFotoUri().trim().isEmpty();
+            int relleno = tieneFoto ? 0 : Math.round(10 * context.getResources().getDisplayMetrics().density);
+            ivFoto.setPadding(relleno, relleno, relleno, relleno);
+            ImageViewCompat.setImageTintList(ivFoto, tieneFoto ? null : ColorStateList.valueOf(
+                    MaterialColors.getColor(ivFoto, com.google.android.material.R.attr.colorOnSecondaryContainer)));
+            if (tieneFoto) {
                 Glide.with(context)
                         .load(Uri.parse(equipo.getFotoUri()))
                         .theme(ivFoto.getContext().getTheme())
@@ -145,7 +155,7 @@ public class EquipoAdapter extends RecyclerView.Adapter<EquipoAdapter.EquipoView
                 Glide.with(context)
                         .load(fallbackDrawable)
                         .theme(ivFoto.getContext().getTheme())
-                        .centerCrop()
+                        .fitCenter()
                         .into(ivFoto);
             }
 

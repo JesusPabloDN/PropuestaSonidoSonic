@@ -11,6 +11,7 @@ import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.propuestasonidosonic.R;
+import com.example.propuestasonidosonic.domain.EstadosPedido;
 import com.example.propuestasonidosonic.model.Pedido;
 import com.example.propuestasonidosonic.util.BadgeUtils;
 import com.example.propuestasonidosonic.util.FormatUtils;
@@ -73,6 +74,7 @@ public class PedidoAdapter extends RecyclerView.Adapter<PedidoAdapter.PedidoView
         private final TextView tvCliente;
         private final TextView tvLineaDinero;
         private final TextView tvVencimiento;
+        private final TextView tvPagoBadge;
 
         public PedidoViewHolder(@NonNull View itemView) {
             super(itemView);
@@ -84,6 +86,7 @@ public class PedidoAdapter extends RecyclerView.Adapter<PedidoAdapter.PedidoView
             tvCliente = itemView.findViewById(R.id.tvCliente);
             tvLineaDinero = itemView.findViewById(R.id.tvLineaDinero);
             tvVencimiento = itemView.findViewById(R.id.tvVencimiento);
+            tvPagoBadge = itemView.findViewById(R.id.tvPagoBadge);
         }
 
         public void bind(Pedido pedido, int tabActual, OnPedidoClickListener listener) {
@@ -102,12 +105,26 @@ public class PedidoAdapter extends RecyclerView.Adapter<PedidoAdapter.PedidoView
 
             // Paquete y Cliente
             tvPaquete.setText(pedido.getPaqueteNombre() != null ? pedido.getPaqueteNombre() : "");
-            tvCliente.setText(pedido.getClienteNombre() != null ? pedido.getClienteNombre() : "");
+            String cliente = pedido.getClienteNombre() != null ? pedido.getClienteNombre().trim() : "";
+            tvCliente.setText(cliente.isEmpty() ? "" : ctx.getString(R.string.pedido_cliente_separador, cliente));
 
-            // Línea de dinero y vencimiento según la pestaña
+            // Monto a la derecha del divisor y, junto, el estado del pago
             String monto = FormatUtils.formatoMoneda(pedido.getTotal());
+            tvLineaDinero.setText(monto);
+            if (EstadosPedido.esDescartado(pedido.getEstado())) {
+                tvPagoBadge.setVisibility(View.GONE);
+            } else if (pedido.isPagoConfirmado()) {
+                tvPagoBadge.setVisibility(View.VISIBLE);
+                tvPagoBadge.setText(R.string.estado_pago_pagado);
+                BadgeUtils.pintarPagado(tvPagoBadge);
+            } else {
+                tvPagoBadge.setVisibility(View.VISIBLE);
+                tvPagoBadge.setText(R.string.estado_pago_pendiente);
+                BadgeUtils.pintarPagoPendiente(tvPagoBadge);
+            }
+
+            // Vencimiento según la pestaña
             if (tabActual == TAB_POR_APROBAR) {
-                tvLineaDinero.setText(ctx.getString(R.string.linea_monto_a_pagar, monto));
 
                 // La solicitud vence cuando empieza el evento sin haber sido aprobada
                 long restanteMs = pedido.getInicioMillis() - System.currentTimeMillis();
@@ -124,12 +141,7 @@ public class PedidoAdapter extends RecyclerView.Adapter<PedidoAdapter.PedidoView
                                 com.google.android.material.R.attr.colorOnSurfaceVariant));
                     }
                 }
-            } else if (tabActual == TAB_POR_COBRAR) {
-                tvLineaDinero.setText(ctx.getString(R.string.linea_por_cobrar, monto));
-                tvVencimiento.setVisibility(View.GONE);
             } else {
-                tvLineaDinero.setText(ctx.getString(pedido.isPagoConfirmado()
-                        ? R.string.linea_total_pagado : R.string.linea_total_pendiente, monto));
                 tvVencimiento.setVisibility(View.GONE);
             }
 

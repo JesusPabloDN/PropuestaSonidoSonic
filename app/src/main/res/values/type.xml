@@ -75,4 +75,30 @@
         <item name="android:fontFamily">@font/montserrat_medium</item>
         <item name="android:textStyle">normal</item>
     </style>
+
+    <!-- Montos destacados en tarjetas (precio del equipo o paquete, total del pedido) -->
+    <style name="TextAppearance.SonidoSonic.Monto" parent="TextAppearance.SonidoSonic.TitleMedium">
+        <item name="android:textSize">18sp</item>
+    </style>
+    <style name="TextAppearance.SonidoSonic.Monto.Grande">
+        <item name="android:textSize">22sp</item>
+    </style>
+
+    <!-- Letra base (Montserrat) para TextView sin textAppearance propia, casillas y radios -->
+    <style name="TextAppearance.SonidoSonic.Texto" parent="TextAppearance.AppCompat">
+        <item name="fontFamily">@font/montserrat</item>
+        <item name="android:fontFamily">@font/montserrat</item>
+    </style>
+    <style name="TextAppearance.SonidoSonic.Texto.Small" parent="TextAppearance.AppCompat.Small">
+        <item name="fontFamily">@font/montserrat</item>
+        <item name="android:fontFamily">@font/montserrat</item>
+    </style>
+    <style name="TextAppearance.SonidoSonic.Texto.Medium" parent="TextAppearance.AppCompat.Medium">
+        <item name="fontFamily">@font/montserrat</item>
+        <item name="android:fontFamily">@font/montserrat</item>
+    </style>
+    <style name="TextAppearance.SonidoSonic.Texto.Large" parent="TextAppearance.AppCompat.Large">
+        <item name="fontFamily">@font/montserrat</item>
+        <item name="android:fontFamily">@font/montserrat</item>
+    </style>
 </resources>

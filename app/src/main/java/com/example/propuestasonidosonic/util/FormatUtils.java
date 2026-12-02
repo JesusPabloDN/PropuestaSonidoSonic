@@ -66,6 +66,22 @@ public final class FormatUtils {
         return sdf.format(cal.getTime());
     }
 
+    /** "Diciembre 2026": título del calendario y de la agenda en vista Mes. */
+    public static String mesAnioTitulo(int anio, int mes0) {
+        Calendar cal = Calendar.getInstance(java.util.TimeZone.getTimeZone(Config.ZONA_HORARIA), LOCALE_MX);
+        cal.clear();
+        cal.set(anio, mes0, 1);
+        SimpleDateFormat sdf = new SimpleDateFormat("MMMM yyyy", LOCALE_MX);
+        sdf.setTimeZone(java.util.TimeZone.getTimeZone(Config.ZONA_HORARIA));
+        return capitalizar(sdf.format(cal.getTime()));
+    }
+
+    /** Primera letra en mayúscula ("miércoles 2 de diciembre" → "Miércoles 2 de diciembre"). */
+    public static String capitalizar(String texto) {
+        if (texto == null || texto.isEmpty()) return "";
+        return texto.substring(0, 1).toUpperCase(LOCALE_MX) + texto.substring(1);
+    }
+
     public static String fechaEncabezadoMes(long millis) {
         SimpleDateFormat sdf = new SimpleDateFormat("EEEE d 'de' MMMM", LOCALE_MX);
         sdf.setTimeZone(java.util.TimeZone.getTimeZone(Config.ZONA_HORARIA));

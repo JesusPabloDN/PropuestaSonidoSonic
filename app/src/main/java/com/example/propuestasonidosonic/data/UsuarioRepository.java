@@ -21,6 +21,12 @@ public interface UsuarioRepository {
                             Boolean cuentaActiva, String nuevaContrasena, Callback<Usuario> callback);
     void actualizarPerfil(String usuarioId, String nombre, String telefono, Callback<Usuario> callback);
     void cambiarContrasena(String usuarioId, String contrasenaActual, String contrasenaNueva, Callback<Void> callback);
+
+    /**
+     * Un socio activo le asigna una contraseña temporal a un cliente que la olvidó.
+     * Devuelve la contraseña temporal (para enviarla por WhatsApp); el cliente debe cambiarla al entrar.
+     */
+    void restablecerContrasenaTemporal(String actorId, String clienteId, Callback<String> callback);
 }
 
 

@@ -63,6 +63,8 @@ public class MainActivity extends AppCompatActivity {
     private TextView tvDrawerThemeLabel;
     private LinearLayout drawerItemLogout;
     private TextView tvDrawerVersion;
+    private TextView tvChipRol;
+    private View dividerToolbar;
 
     private SessionManager sessionManager;
 
@@ -114,6 +116,8 @@ public class MainActivity extends AppCompatActivity {
         tvDrawerThemeLabel = findViewById(R.id.tvDrawerThemeLabel);
         drawerItemLogout = findViewById(R.id.drawerItemLogout);
         tvDrawerVersion = findViewById(R.id.tvDrawerVersion);
+        tvChipRol = findViewById(R.id.tvChipRol);
+        dividerToolbar = findViewById(R.id.dividerToolbar);
 
         setSupportActionBar(toolbar);
 
@@ -241,6 +245,8 @@ public class MainActivity extends AppCompatActivity {
     private void actualizarVisibilidadNavegacion(int destinationId) {
         if (destinationId == R.id.loginFragment) {
             toolbar.setVisibility(View.GONE);
+            dividerToolbar.setVisibility(View.GONE);
+            tvChipRol.setVisibility(View.GONE);
             bottomNavigationView.setVisibility(View.GONE);
             drawerLayout.closeDrawer(GravityCompat.START);
             drawerLayout.setDrawerLockMode(DrawerLayout.LOCK_MODE_LOCKED_CLOSED);
@@ -248,6 +254,8 @@ public class MainActivity extends AppCompatActivity {
             return;
         } else if (destinationId == R.id.registerFragment) {
             toolbar.setVisibility(View.VISIBLE);
+            dividerToolbar.setVisibility(View.VISIBLE);
+            tvChipRol.setVisibility(View.GONE);
             bottomNavigationView.setVisibility(View.GONE);
             drawerLayout.closeDrawer(GravityCompat.START);
             drawerLayout.setDrawerLockMode(DrawerLayout.LOCK_MODE_LOCKED_CLOSED);
@@ -256,8 +264,14 @@ public class MainActivity extends AppCompatActivity {
         }
 
         toolbar.setVisibility(View.VISIBLE);
+        dividerToolbar.setVisibility(View.VISIBLE);
         drawerLayout.setDrawerLockMode(DrawerLayout.LOCK_MODE_UNLOCKED);
         actualizarResaltadoDrawer(destinationId);
+        // El chip del rol solo aparece en las pantallas principales (las que abren el menú lateral)
+        boolean esPantallaPrincipal = appBarConfiguration != null
+                && appBarConfiguration.getTopLevelDestinations().contains(destinationId);
+        tvChipRol.setVisibility(esPantallaPrincipal && sessionManager.getUsuarioActual() != null
+                ? View.VISIBLE : View.GONE);
 
         // Pantallas compartidas y secundarias: ocultar bottom navigation
         if (destinationId == R.id.perfilFragment || destinationId == R.id.ayudaFragment ||
@@ -366,6 +380,15 @@ public class MainActivity extends AppCompatActivity {
                     rolTexto = usuario.getRol();
                 }
                 tvDrawerUserRole.setText(rolTexto);
+                if (Usuario.ROL_SOCIO.equals(usuario.getRol())) {
+                    tvChipRol.setText(R.string.tab_socio);
+                } else if (Usuario.ROL_CLIENTE.equals(usuario.getRol())) {
+                    tvChipRol.setText(R.string.tab_cliente);
+                } else if (Usuario.ROL_ASISTENTE.equals(usuario.getRol())) {
+                    tvChipRol.setText(R.string.tab_asistente);
+                } else {
+                    tvChipRol.setText(rolTexto);
+                }
 
                 boolean esSocio = Usuario.ROL_SOCIO.equals(usuario.getRol());
                 tvDrawerSeccionGestion.setVisibility(esSocio ? View.VISIBLE : View.GONE);

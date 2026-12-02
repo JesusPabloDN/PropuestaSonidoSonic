@@ -42,4 +42,21 @@ public final class ContactoUtils {
     public static String mensajeConsulta(int numeroPedido, String nombreEvento) {
         return mensajeConsulta((long) numeroPedido, nombreEvento);
     }
+
+    /** Mensaje del cliente al negocio cuando olvidó su contraseña. */
+    public static String mensajeOlvideContrasena(String correo) {
+        String base = "Hola, olvidé mi contraseña de la app Sonido Sonic.";
+        if (correo == null || correo.trim().isEmpty()) {
+            return base + " Mi correo es: ";
+        }
+        return base + " Mi correo es: " + correo.trim();
+    }
+
+    /** Mensaje del socio al cliente con su contraseña temporal. */
+    public static String mensajeContrasenaTemporal(String nombreCliente, String contrasenaTemporal) {
+        String saludo = (nombreCliente == null || nombreCliente.trim().isEmpty())
+                ? "Hola" : "Hola " + nombreCliente.trim();
+        return saludo + ", tu contraseña temporal de la app Sonido Sonic es: " + contrasenaTemporal
+                + "\nAl iniciar sesión te pedirá que elijas una nueva.";
+    }
 }

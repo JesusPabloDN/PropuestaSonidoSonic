@@ -30,6 +30,7 @@ import com.example.propuestasonidosonic.data.AppContainer;
 import com.example.propuestasonidosonic.data.EquipoRepository;
 import com.example.propuestasonidosonic.data.EventoRepository;
 import com.example.propuestasonidosonic.data.PaqueteRepository;
+import com.example.propuestasonidosonic.domain.FiltrosBusqueda;
 import com.example.propuestasonidosonic.model.CategoriaEquipo;
 import com.example.propuestasonidosonic.model.Equipo;
 import com.example.propuestasonidosonic.model.Evento;
@@ -51,12 +52,22 @@ public class InventarioFragment extends Fragment implements EquipoAdapter.OnEqui
     private static final String KEY_SEARCH_QUERY = "key_search_query";
     private static final String KEY_SELECTED_CAT_POS = "key_selected_cat_pos";
     private static final String KEY_TAB_POS = "key_tab_pos";
+    private static final String KEY_QUERY_PAQUETES = "key_query_paquetes";
+    private static final String KEY_FILTRO_PAQUETES = "key_filtro_paquetes";
 
     private TabLayout tabsInventario;
     private MaterialCardView cardBarraBusqueda;
     private EditText etBuscarNombre;
     private MaterialAutoCompleteTextView spCategoriaFiltro;
     private int posCategoriaFiltro = 0;
+    // El mismo buscador sirve a las dos pestañas; cada una conserva su texto y su filtro
+    private String queryEquipos = "";
+    private String queryPaquetes = "";
+    private int posFiltroPaquetes = FiltrosBusqueda.PAQUETES_TODOS;
+    private boolean cambiandoTextoBuscador = false;
+    private ArrayAdapter<String> adapterCategorias;
+    private ArrayAdapter<String> adapterFiltroPaquetes;
+    private TextView tvEmptyPaquetes;
 
     private FrameLayout frameListaEquipos;
     private RecyclerView rvEquipos;
@@ -81,8 +92,6 @@ public class InventarioFragment extends Fragment implements EquipoAdapter.OnEqui
     private final List<Paquete> paquetesLista = new ArrayList<>();
 
     private int tabSeleccionadaPos = 0;
-    private String queryPendiente = "";
-    private int catPosPendiente = 0;
 
     @Nullable
     @Override
@@ -112,6 +121,7 @@ public class InventarioFragment extends Fragment implements EquipoAdapter.OnEqui
         frameListaPaquetes = view.findViewById(R.id.frameListaPaquetes);
         rvPaquetes = view.findViewById(R.id.rvPaquetes);
         layoutEmptyPaquetes = view.findViewById(R.id.layoutEmptyPaquetes);
+        tvEmptyPaquetes = view.findViewById(R.id.tvEmptyPaquetes);
 
         fabNuevoEquipo = view.findViewById(R.id.fabNuevoEquipo);
 
@@ -124,13 +134,13 @@ public class InventarioFragment extends Fragment implements EquipoAdapter.OnEqui
 
         if (savedInstanceState != null) {
             tabSeleccionadaPos = savedInstanceState.getInt(KEY_TAB_POS, 0);
-            queryPendiente = savedInstanceState.getString(KEY_SEARCH_QUERY, "");
-            catPosPendiente = savedInstanceState.getInt(KEY_SELECTED_CAT_POS, 0);
-
-            etBuscarNombre.setText(queryPendiente);
-            if (catPosPendiente >= 0 && catPosPendiente < categoriasFiltro.size()) {
-                posCategoriaFiltro = DropdownUtils.seleccionar(spCategoriaFiltro, catPosPendiente);
+            queryEquipos = savedInstanceState.getString(KEY_SEARCH_QUERY, "");
+            queryPaquetes = savedInstanceState.getString(KEY_QUERY_PAQUETES, "");
+            int catPos = savedInstanceState.getInt(KEY_SELECTED_CAT_POS, 0);
+            if (catPos >= 0 && catPos < categoriasFiltro.size()) {
+                posCategoriaFiltro = catPos;
             }
+            posFiltroPaquetes = savedInstanceState.getInt(KEY_FILTRO_PAQUETES, FiltrosBusqueda.PAQUETES_TODOS);
         }
 
         seleccionarTab(tabSeleccionadaPos);
@@ -139,8 +149,10 @@ public class InventarioFragment extends Fragment implements EquipoAdapter.OnEqui
 
     private void configurarTabs() {
         tabsInventario.removeAllTabs();
-        tabsInventario.addTab(tabsInventario.newTab().setText(R.string.tab_inventario_equipo));
-        tabsInventario.addTab(tabsInventario.newTab().setText(R.string.tab_inventario_paquetes));
+        tabsInventario.addTab(tabsInventario.newTab().setText(R.string.tab_inventario_equipo)
+                .setIcon(R.drawable.ic_speaker_24));
+        tabsInventario.addTab(tabsInventario.newTab().setText(R.string.tab_inventario_paquetes)
+                .setIcon(R.drawable.ic_inventario_placeholder));
 
         tabsInventario.addOnTabSelectedListener(new TabLayout.OnTabSelectedListener() {
             @Override
@@ -166,19 +178,28 @@ public class InventarioFragment extends Fragment implements EquipoAdapter.OnEqui
     }
 
     private void aplicarCambioTab(int pos) {
+        cardBarraBusqueda.setVisibility(View.VISIBLE);
+        cambiandoTextoBuscador = true;
         if (pos == 0) {
-            // Pestaña Equipo
-            cardBarraBusqueda.setVisibility(View.VISIBLE);
+            // Pestaña Equipo: buscar por nombre y filtrar por categoría
             frameListaEquipos.setVisibility(View.VISIBLE);
             frameListaPaquetes.setVisibility(View.GONE);
             fabNuevoEquipo.setContentDescription(getString(R.string.dialog_nuevo_equipo_titulo));
+            etBuscarNombre.setHint(R.string.hint_buscar_equipo);
+            etBuscarNombre.setText(queryEquipos);
+            spCategoriaFiltro.setAdapter(adapterCategorias);
+            posCategoriaFiltro = DropdownUtils.seleccionar(spCategoriaFiltro, posCategoriaFiltro);
         } else {
-            // Pestaña Paquetes
-            cardBarraBusqueda.setVisibility(View.GONE);
+            // Pestaña Paquetes: buscar por nombre o pieza y filtrar activos / inactivos
             frameListaEquipos.setVisibility(View.GONE);
             frameListaPaquetes.setVisibility(View.VISIBLE);
             fabNuevoEquipo.setContentDescription(getString(R.string.paquete_form_titulo_nuevo));
+            etBuscarNombre.setHint(R.string.hint_buscar_paquete);
+            etBuscarNombre.setText(queryPaquetes);
+            spCategoriaFiltro.setAdapter(adapterFiltroPaquetes);
+            posFiltroPaquetes = DropdownUtils.seleccionar(spCategoriaFiltro, posFiltroPaquetes);
         }
+        cambiandoTextoBuscador = false;
     }
 
     private void configurarRecyclerViewEquipos() {
@@ -198,13 +219,25 @@ public class InventarioFragment extends Fragment implements EquipoAdapter.OnEqui
         categoriasFiltro.add(getString(R.string.categoria_todas));
         categoriasFiltro.addAll(CategoriaEquipo.TODAS_LAS_CATEGORIAS);
 
-        ArrayAdapter<String> spinnerAdapter = new ArrayAdapter<>(requireContext(),
+        adapterCategorias = new ArrayAdapter<>(requireContext(),
                 R.layout.item_dropdown, categoriasFiltro);
-        spCategoriaFiltro.setAdapter(spinnerAdapter);
 
+        List<String> opcionesPaquetes = new ArrayList<>();
+        opcionesPaquetes.add(getString(R.string.filtro_paquetes_todos));
+        opcionesPaquetes.add(getString(R.string.filtro_paquetes_activos));
+        opcionesPaquetes.add(getString(R.string.filtro_paquetes_inactivos));
+        adapterFiltroPaquetes = new ArrayAdapter<>(requireContext(),
+                R.layout.item_dropdown, opcionesPaquetes);
+
+        spCategoriaFiltro.setAdapter(adapterCategorias);
         spCategoriaFiltro.setOnItemClickListener((parent, v, position, id) -> {
-            posCategoriaFiltro = position;
-            aplicarFiltroEquipos();
+            if (tabSeleccionadaPos == 0) {
+                posCategoriaFiltro = position;
+                aplicarFiltroEquipos();
+            } else {
+                posFiltroPaquetes = position;
+                aplicarFiltroPaquetes();
+            }
         });
         posCategoriaFiltro = DropdownUtils.seleccionar(spCategoriaFiltro, posCategoriaFiltro);
     }
@@ -216,7 +249,14 @@ public class InventarioFragment extends Fragment implements EquipoAdapter.OnEqui
 
             @Override
             public void onTextChanged(CharSequence s, int start, int before, int count) {
-                aplicarFiltroEquipos();
+                if (cambiandoTextoBuscador) return;
+                if (tabSeleccionadaPos == 0) {
+                    queryEquipos = s != null ? s.toString() : "";
+                    aplicarFiltroEquipos();
+                } else {
+                    queryPaquetes = s != null ? s.toString() : "";
+                    aplicarFiltroPaquetes();
+                }
             }
 
             @Override
@@ -250,8 +290,7 @@ public class InventarioFragment extends Fragment implements EquipoAdapter.OnEqui
             if (paquetes != null) {
                 paquetesLista.addAll(paquetes);
             }
-            paqueteAdapter.setPaquetes(paquetesLista);
-            actualizarEstadoVacioPaquetes();
+            aplicarFiltroPaquetes();
         });
     }
 
@@ -264,10 +303,17 @@ public class InventarioFragment extends Fragment implements EquipoAdapter.OnEqui
         paqueteAdapter.setModelosMap(map);
     }
 
-    private void actualizarEstadoVacioPaquetes() {
+    private void aplicarFiltroPaquetes() {
+        List<Paquete> filtrados = FiltrosBusqueda.filtrarPaquetes(paquetesLista, queryPaquetes, posFiltroPaquetes);
+        paqueteAdapter.setPaquetes(filtrados);
         if (paquetesLista.isEmpty()) {
             rvPaquetes.setVisibility(View.GONE);
             layoutEmptyPaquetes.setVisibility(View.VISIBLE);
+            tvEmptyPaquetes.setText(R.string.empty_paquetes);
+        } else if (filtrados.isEmpty()) {
+            rvPaquetes.setVisibility(View.GONE);
+            layoutEmptyPaquetes.setVisibility(View.VISIBLE);
+            tvEmptyPaquetes.setText(R.string.empty_paquetes_sin_resultados);
         } else {
             rvPaquetes.setVisibility(View.VISIBLE);
             layoutEmptyPaquetes.setVisibility(View.GONE);
@@ -275,7 +321,7 @@ public class InventarioFragment extends Fragment implements EquipoAdapter.OnEqui
     }
 
     private void aplicarFiltroEquipos() {
-        String query = etBuscarNombre.getText() != null ? FormatUtils.quitarAcentos(etBuscarNombre.getText().toString()) : "";
+        String query = FormatUtils.quitarAcentos(queryEquipos);
         int selectedPos = posCategoriaFiltro;
         String categoriaSeleccionada = (selectedPos >= 0 && selectedPos < categoriasFiltro.size())
                 ? categoriasFiltro.get(selectedPos) : getString(R.string.categoria_todas);
@@ -345,11 +391,9 @@ public class InventarioFragment extends Fragment implements EquipoAdapter.OnEqui
     public void onSaveInstanceState(@NonNull Bundle outState) {
         super.onSaveInstanceState(outState);
         outState.putInt(KEY_TAB_POS, tabSeleccionadaPos);
-        if (etBuscarNombre != null && etBuscarNombre.getText() != null) {
-            outState.putString(KEY_SEARCH_QUERY, etBuscarNombre.getText().toString());
-        }
-        if (spCategoriaFiltro != null) {
-            outState.putInt(KEY_SELECTED_CAT_POS, posCategoriaFiltro);
-        }
+        outState.putString(KEY_SEARCH_QUERY, queryEquipos);
+        outState.putString(KEY_QUERY_PAQUETES, queryPaquetes);
+        outState.putInt(KEY_SELECTED_CAT_POS, posCategoriaFiltro);
+        outState.putInt(KEY_FILTRO_PAQUETES, posFiltroPaquetes);
     }
 }

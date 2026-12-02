@@ -1,6 +1,9 @@
 package com.example.propuestasonidosonic.ui.socio;
 
 import android.content.ActivityNotFoundException;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
@@ -22,11 +25,15 @@ import com.example.propuestasonidosonic.adapter.PedidoAdapter;
 import com.example.propuestasonidosonic.data.AppContainer;
 import com.example.propuestasonidosonic.data.PedidoRepository;
 import com.example.propuestasonidosonic.data.UsuarioRepository;
+import com.example.propuestasonidosonic.data.Callback;
+import com.example.propuestasonidosonic.data.SessionManager;
 import com.example.propuestasonidosonic.domain.ClienteUtils;
+import com.example.propuestasonidosonic.domain.ContactoUtils;
 import com.example.propuestasonidosonic.model.Pedido;
 import com.example.propuestasonidosonic.model.Usuario;
 import com.example.propuestasonidosonic.util.FormatUtils;
 import com.google.android.material.button.MaterialButton;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
 
 import java.util.ArrayList;
@@ -41,6 +48,8 @@ public class ClienteDetalleFragment extends Fragment {
     private TextView tvClienteDetalleCorreo;
     private MaterialButton btnLlamarCliente;
     private MaterialButton btnWhatsAppCliente;
+    private MaterialButton btnRestablecerContrasena;
+    private SessionManager sessionManager;
 
     private TextView tvKpiPedidos;
     private TextView tvKpiPagado;
@@ -74,12 +83,14 @@ public class ClienteDetalleFragment extends Fragment {
         AppContainer appContainer = SonidoSonicApp.getApp(requireContext()).getAppContainer();
         pedidoRepository = appContainer.getPedidoRepository();
         usuarioRepository = appContainer.getUsuarioRepository();
+        sessionManager = appContainer.getSessionManager();
 
         tvClienteDetalleNombre = view.findViewById(R.id.tvClienteDetalleNombre);
         tvClienteDetalleTelefono = view.findViewById(R.id.tvClienteDetalleTelefono);
         tvClienteDetalleCorreo = view.findViewById(R.id.tvClienteDetalleCorreo);
         btnLlamarCliente = view.findViewById(R.id.btnLlamarCliente);
         btnWhatsAppCliente = view.findViewById(R.id.btnWhatsAppCliente);
+        btnRestablecerContrasena = view.findViewById(R.id.btnRestablecerContrasena);
 
         tvKpiPedidos = view.findViewById(R.id.tvKpiPedidos);
         tvKpiPagado = view.findViewById(R.id.tvKpiPagado);
@@ -169,6 +180,15 @@ public class ClienteDetalleFragment extends Fragment {
                 btnWhatsAppCliente.setEnabled(false);
             }
 
+            // Restablecer contraseña: solo para clientes con cuenta registrada en la app
+            Usuario cuentaCliente = buscarCuentaCliente(cliente.getClienteId());
+            if (cuentaCliente != null) {
+                btnRestablecerContrasena.setVisibility(View.VISIBLE);
+                btnRestablecerContrasena.setOnClickListener(v -> confirmarRestablecerContrasena(cuentaCliente));
+            } else {
+                btnRestablecerContrasena.setVisibility(View.GONE);
+            }
+
             tvKpiPedidos.setText(String.valueOf(cliente.getPedidosValidos()));
             tvKpiPagado.setText(FormatUtils.formatoMoneda(cliente.getTotalPagadoNeto()));
             tvKpiSaldo.setText(FormatUtils.formatoMoneda(cliente.getSaldoPendiente()));
@@ -182,5 +202,72 @@ public class ClienteDetalleFragment extends Fragment {
             rvPedidosCliente.setVisibility(View.VISIBLE);
             pedidoAdapter.setDatos(pedidosCliente, PedidoAdapter.TAB_HISTORIAL);
         }
+    }
+
+    private Usuario buscarCuentaCliente(String clienteId) {
+        if (clienteId == null || clienteId.trim().isEmpty()) return null;
+        for (Usuario u : todosLosUsuarios) {
+            if (clienteId.equals(u.getId()) && Usuario.ROL_CLIENTE.equals(u.getRol())) {
+                return u;
+            }
+        }
+        return null;
+    }
+
+    private void confirmarRestablecerContrasena(Usuario cuentaCliente) {
+        if (!isAdded()) return;
+        new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.dialog_restablecer_titulo)
+                .setMessage(getString(R.string.dialog_restablecer_mensaje, cuentaCliente.getNombre()))
+                .setNegativeButton(R.string.dialog_cancelar, null)
+                .setPositiveButton(R.string.btn_restablecer, (d, w) -> restablecerContrasena(cuentaCliente))
+                .show();
+    }
+
+    private void restablecerContrasena(Usuario cuentaCliente) {
+        Usuario socio = sessionManager != null ? sessionManager.getUsuarioActual() : null;
+        String socioId = socio != null ? socio.getId() : null;
+        usuarioRepository.restablecerContrasenaTemporal(socioId, cuentaCliente.getId(), new Callback<String>() {
+            @Override
+            public void onSuccess(String temporal) {
+                if (!isAdded()) return;
+                mostrarContrasenaTemporal(cuentaCliente, temporal);
+            }
+
+            @Override
+            public void onError(String mensaje) {
+                if (!isAdded()) return;
+                Snackbar.make(requireView(), mensaje, Snackbar.LENGTH_LONG).show();
+            }
+        });
+    }
+
+    /** Muestra la contraseña temporal con opciones para enviarla por WhatsApp o copiarla. */
+    private void mostrarContrasenaTemporal(Usuario cuentaCliente, String temporal) {
+        String mensaje = ContactoUtils.mensajeContrasenaTemporal(cuentaCliente.getNombre(), temporal);
+        String url = ContactoUtils.urlWhatsApp(cuentaCliente.getTelefono(), mensaje);
+        MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.dialog_temporal_titulo)
+                .setMessage(getString(R.string.dialog_temporal_mensaje, temporal))
+                .setNeutralButton(R.string.btn_copiar, (d, w) -> {
+                    ClipboardManager portapapeles = (ClipboardManager) requireContext()
+                            .getSystemService(Context.CLIPBOARD_SERVICE);
+                    if (portapapeles != null) {
+                        portapapeles.setPrimaryClip(ClipData.newPlainText(
+                                getString(R.string.dialog_temporal_titulo), temporal));
+                        Snackbar.make(requireView(), R.string.snackbar_contrasena_copiada, Snackbar.LENGTH_SHORT).show();
+                    }
+                })
+                .setNegativeButton(R.string.btn_cerrar, null);
+        if (!url.isEmpty()) {
+            builder.setPositiveButton(R.string.btn_enviar_whatsapp, (d, w) -> {
+                try {
+                    startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+                } catch (ActivityNotFoundException | SecurityException e) {
+                    Snackbar.make(requireView(), R.string.msg_no_app, Snackbar.LENGTH_SHORT).show();
+                }
+            });
+        }
+        builder.setCancelable(false).show();
     }
 }

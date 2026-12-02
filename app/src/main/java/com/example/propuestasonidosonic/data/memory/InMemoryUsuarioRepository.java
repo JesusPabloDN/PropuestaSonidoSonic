@@ -9,6 +9,7 @@ import com.example.propuestasonidosonic.data.UsuarioRepository;
 import com.example.propuestasonidosonic.model.Usuario;
 import com.example.propuestasonidosonic.util.Config;
 import com.example.propuestasonidosonic.util.ContrasenaHash;
+import com.example.propuestasonidosonic.util.ContrasenaTemporal;
 import com.example.propuestasonidosonic.util.PasswordValidator;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.MetadataChanges;
@@ -515,6 +516,8 @@ public class InMemoryUsuarioRepository implements UsuarioRepository {
         }
 
         target.setContrasenaHash(ContrasenaHash.generar(contrasenaNueva));
+        // Si entró con una contraseña temporal, ya eligió la suya
+        target.setDebeCambiarContrasena(false);
 
         guardarEnFirestore(target);
 
@@ -524,6 +527,38 @@ public class InMemoryUsuarioRepository implements UsuarioRepository {
         notificarCambios();
         if (callback != null) {
             callback.onSuccess(null);
+        }
+    }
+
+    @Override
+    public synchronized void restablecerContrasenaTemporal(String actorId, String clienteId, Callback<String> callback) {
+        Usuario actor = null;
+        Usuario target = null;
+        for (Usuario u : usuarios) {
+            if (actorId != null && actorId.equals(u.getId())) actor = u;
+            if (clienteId != null && clienteId.equals(u.getId())) target = u;
+        }
+        if (actor == null || !Usuario.ROL_SOCIO.equals(actor.getRol()) || !actor.isCuentaActiva()) {
+            if (callback != null) callback.onError("Solo un socio activo puede restablecer contraseñas");
+            return;
+        }
+        if (target == null) {
+            if (callback != null) callback.onError("El cliente no tiene una cuenta en la app");
+            return;
+        }
+        if (!Usuario.ROL_CLIENTE.equals(target.getRol())) {
+            if (callback != null) callback.onError("Solo se puede restablecer la contraseña de un cliente");
+            return;
+        }
+
+        String temporal = ContrasenaTemporal.generar();
+        target.setContrasenaHash(ContrasenaHash.generar(temporal));
+        target.setDebeCambiarContrasena(true);
+
+        guardarEnFirestore(target);
+        notificarCambios();
+        if (callback != null) {
+            callback.onSuccess(temporal);
         }
     }
 }

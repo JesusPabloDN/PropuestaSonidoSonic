@@ -16,7 +16,8 @@ public final class BadgeUtils {
     public static void pintar(TextView textView, int colorTexto, int colorFondo) {
         if (textView == null) return;
         Context context = textView.getContext();
-        float radiusPx = 8 * context.getResources().getDisplayMetrics().density;
+        // Insignias en píldora (esquinas completamente redondas)
+        float radiusPx = 100 * context.getResources().getDisplayMetrics().density;
         GradientDrawable bg = new GradientDrawable();
         bg.setCornerRadius(radiusPx);
         bg.setColor(colorFondo);
@@ -70,6 +71,15 @@ public final class BadgeUtils {
         }
         textView.setText(EstadosPedido.etiqueta(estado));
         pintar(textView, texto, fondo);
+    }
+
+    /** Insignia "Pago pendiente" (aún no se confirma el pago). */
+    public static void pintarPagoPendiente(TextView textView) {
+        if (textView == null) return;
+        Context ctx = textView.getContext();
+        pintar(textView,
+                colorAtributo(ctx, R.attr.colorOnEstadoPendienteContainer),
+                colorAtributo(ctx, R.attr.colorEstadoPendienteContainer));
     }
 
     /** Insignia "Pagado" (pago confirmado por un socio). */

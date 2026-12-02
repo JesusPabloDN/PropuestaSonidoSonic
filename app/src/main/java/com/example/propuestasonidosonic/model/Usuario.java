@@ -17,6 +17,8 @@ public class Usuario {
     private String contrasenaHash;
     private boolean cuentaActiva;
     private long fechaAlta;
+    // true cuando un socio le asignó una contraseña temporal: al entrar debe elegir una nueva
+    private boolean debeCambiarContrasena;
 
     public Usuario() {
         this.id = UUID.randomUUID().toString();
@@ -45,6 +47,7 @@ public class Usuario {
             this.contrasenaHash = otro.contrasenaHash;
             this.cuentaActiva = otro.cuentaActiva;
             this.fechaAlta = otro.fechaAlta;
+            this.debeCambiarContrasena = otro.debeCambiarContrasena;
         } else {
             this.id = UUID.randomUUID().toString();
             this.cuentaActiva = true;
@@ -114,6 +117,14 @@ public class Usuario {
 
     public void setFechaAlta(long fechaAlta) {
         this.fechaAlta = fechaAlta;
+    }
+
+    public boolean isDebeCambiarContrasena() {
+        return debeCambiarContrasena;
+    }
+
+    public void setDebeCambiarContrasena(boolean debeCambiarContrasena) {
+        this.debeCambiarContrasena = debeCambiarContrasena;
     }
 
     @Override

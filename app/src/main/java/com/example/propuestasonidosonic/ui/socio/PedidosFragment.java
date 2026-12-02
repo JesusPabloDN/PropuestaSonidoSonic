@@ -1,6 +1,10 @@
 package com.example.propuestasonidosonic.ui.socio;
 
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
+import android.widget.ArrayAdapter;
+import android.widget.EditText;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.LayoutInflater;
@@ -21,6 +25,9 @@ import com.example.propuestasonidosonic.SonidoSonicApp;
 import com.example.propuestasonidosonic.adapter.PedidoAdapter;
 import com.example.propuestasonidosonic.data.PedidoRepository;
 import com.example.propuestasonidosonic.domain.EstadosPedido;
+import com.example.propuestasonidosonic.domain.FiltrosBusqueda;
+import com.example.propuestasonidosonic.util.DropdownUtils;
+import com.google.android.material.textfield.MaterialAutoCompleteTextView;
 import com.example.propuestasonidosonic.model.Pedido;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.android.material.tabs.TabLayout;
@@ -34,12 +41,19 @@ public class PedidosFragment extends Fragment implements PedidoAdapter.OnPedidoC
 
     private static final String KEY_SELECTED_TAB = "key_selected_tab_pedidos";
     private static final long INTERVALO_REFRESCO_MS = 30_000L;
+    private static final String KEY_BUSQUEDA = "key_busqueda_pedidos";
+    private static final String KEY_FILTRO_PAGO = "key_filtro_pago_pedidos";
 
     private TabLayout tabsPedidos;
     private RecyclerView rvPedidos;
     private LinearLayout layoutEmptyPedidos;
     private TextView tvEmptyMensaje;
     private FloatingActionButton fabNuevoPedido;
+    private EditText etBuscarPedido;
+    private MaterialAutoCompleteTextView spFiltroPagoPedidos;
+
+    private String busqueda = "";
+    private int filtroPago = FiltrosBusqueda.PEDIDOS_TODOS;
 
     private PedidoAdapter adapter;
     private PedidoRepository pedidoRepository;
@@ -74,10 +88,13 @@ public class PedidosFragment extends Fragment implements PedidoAdapter.OnPedidoC
 
         if (savedInstanceState != null) {
             tabSeleccionada = savedInstanceState.getInt(KEY_SELECTED_TAB, 0);
+            busqueda = savedInstanceState.getString(KEY_BUSQUEDA, "");
+            filtroPago = savedInstanceState.getInt(KEY_FILTRO_PAGO, FiltrosBusqueda.PEDIDOS_TODOS);
         }
 
         vincularVistas(view);
         configurarTabs();
+        configurarBusqueda();
         configurarRecyclerView();
         configurarFab();
         observarPedidos();
@@ -89,6 +106,36 @@ public class PedidosFragment extends Fragment implements PedidoAdapter.OnPedidoC
         layoutEmptyPedidos = view.findViewById(R.id.layoutEmptyPedidos);
         tvEmptyMensaje = view.findViewById(R.id.tvEmptyMensaje);
         fabNuevoPedido = view.findViewById(R.id.fabNuevoPedido);
+        etBuscarPedido = view.findViewById(R.id.etBuscarPedido);
+        spFiltroPagoPedidos = view.findViewById(R.id.spFiltroPagoPedidos);
+    }
+
+    private void configurarBusqueda() {
+        List<String> opciones = new ArrayList<>();
+        opciones.add(getString(R.string.filtro_pedidos_todos));
+        opciones.add(getString(R.string.filtro_pedidos_pago_pendiente));
+        opciones.add(getString(R.string.filtro_pedidos_pagados));
+        spFiltroPagoPedidos.setAdapter(new ArrayAdapter<>(requireContext(), R.layout.item_dropdown, opciones));
+        filtroPago = DropdownUtils.seleccionar(spFiltroPagoPedidos, filtroPago);
+        spFiltroPagoPedidos.setOnItemClickListener((parent, v, position, id) -> {
+            filtroPago = position;
+            aplicarFiltroYActualizar();
+        });
+
+        etBuscarPedido.setText(busqueda);
+        etBuscarPedido.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                busqueda = s != null ? s.toString() : "";
+                aplicarFiltroYActualizar();
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {}
+        });
     }
 
     private void configurarTabs() {
@@ -189,6 +236,14 @@ public class PedidosFragment extends Fragment implements PedidoAdapter.OnPedidoC
             });
         }
 
+        // Búsqueda y filtro del pago sobre la pestaña actual
+        boolean hayBusqueda = !busqueda.trim().isEmpty() || filtroPago != FiltrosBusqueda.PEDIDOS_TODOS;
+        boolean pestanaConPedidos = !filtrados.isEmpty();
+        filtrados = FiltrosBusqueda.filtrarPedidos(filtrados, busqueda, filtroPago);
+        if (hayBusqueda && pestanaConPedidos && filtrados.isEmpty()) {
+            tvEmptyMensaje.setText(R.string.empty_pedidos_sin_resultados);
+        }
+
         if (filtrados.isEmpty()) {
             rvPedidos.setVisibility(View.GONE);
             layoutEmptyPedidos.setVisibility(View.VISIBLE);
@@ -234,5 +289,7 @@ public class PedidosFragment extends Fragment implements PedidoAdapter.OnPedidoC
     public void onSaveInstanceState(@NonNull Bundle outState) {
         super.onSaveInstanceState(outState);
         outState.putInt(KEY_SELECTED_TAB, tabSeleccionada);
+        outState.putString(KEY_BUSQUEDA, busqueda);
+        outState.putInt(KEY_FILTRO_PAGO, filtroPago);
     }
 }

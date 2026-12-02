@@ -16,4 +16,6 @@
     <attr name="colorOnEstadoDanadoContainer" format="color" />
     <attr name="colorOnEstadoRentado" format="color" />
     <attr name="colorOnEstadoRentadoContainer" format="color" />
+    <!-- Fondo de las tarjetas principales (cambia entre modo claro y oscuro) -->
+    <attr name="colorTarjeta" format="color" />
 </resources>

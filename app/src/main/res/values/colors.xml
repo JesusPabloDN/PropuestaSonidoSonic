@@ -165,4 +165,6 @@
     <color name="status_rentado_container">#D3E4FF</color>
     <color name="status_on_rentado">#FFFFFF</color>
     <color name="status_on_rentado_container">#001C38</color>
+    <!-- Fondo de tarjetas (atributo colorTarjeta del tema) -->
+    <color name="superficie_tarjeta">@color/md_theme_surfaceContainerLowest</color>
 </resources>
