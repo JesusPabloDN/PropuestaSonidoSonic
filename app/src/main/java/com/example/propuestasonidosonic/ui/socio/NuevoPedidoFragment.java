@@ -505,6 +505,13 @@ public class NuevoPedidoFragment extends Fragment implements SelectorHorarioHelp
                 dir,
                 notas
         );
+        // Queda registrado qué socio atendió el pedido (aparece en los tickets como "Atendió")
+        Usuario socioActual = SonidoSonicApp.getApp(requireContext()).getAppContainer()
+                .getSessionManager().getUsuarioActual();
+        if (socioActual != null) {
+            solicitud.setAtendidoPorId(socioActual.getId());
+            solicitud.setAtendidoPorNombre(socioActual.getNombre());
+        }
 
         pedidoRepository.crearReserva(solicitud, new Callback<Pedido>() {
             @Override

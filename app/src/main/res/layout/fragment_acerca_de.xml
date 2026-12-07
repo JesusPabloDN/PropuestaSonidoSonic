@@ -12,9 +12,9 @@
         android:layout_height="wrap_content"
         android:gravity="center_horizontal"
         android:orientation="vertical"
-        android:paddingStart="@dimen/spacing_large"
+        android:paddingStart="@dimen/spacing_medium"
         android:paddingTop="32dp"
-        android:paddingEnd="@dimen/spacing_large"
+        android:paddingEnd="@dimen/spacing_medium"
         android:paddingBottom="88dp">
 
         <!-- Logo e identificación -->
@@ -32,13 +32,13 @@
             android:text="@string/app_name"
             android:textColor="?attr/colorOnSurface" />
 
+        <!-- Versión en píldora -->
         <TextView
             android:id="@+id/tvAcercaDeVersion"
-            android:textAppearance="?attr/textAppearanceBodyMedium"
+            style="@style/Widget.SonidoSonic.Etiqueta"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:textColor="?attr/colorOnSurfaceVariant"
+            android:layout_marginTop="@dimen/spacing_small"
             tools:text="Versión 1.0" />
 
         <TextView
@@ -60,69 +60,138 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="@dimen/spacing_large">
+                android:padding="@dimen/spacing_medium">
 
                 <!-- Equipo de desarrollo -->
-                <TextView
-                    android:textAppearance="?attr/textAppearanceLabelMedium"
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="@string/acerca_de_equipo_titulo"
-                    android:textColor="?attr/colorOnSurface" />
+                    android:orientation="horizontal">
 
-                <TextView
-                    android:textAppearance="?attr/textAppearanceBodyLarge"
+                    <ImageView
+                        android:layout_width="36dp"
+                        android:layout_height="36dp"
+                        android:background="@drawable/bg_circulo_tonal"
+                        android:importantForAccessibility="no"
+                        android:padding="8dp"
+                        app:srcCompat="@drawable/ic_group_24"
+                        app:tint="?attr/colorOnSecondaryContainer" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/acerca_de_equipo_titulo"
+                            android:textAppearance="?attr/textAppearanceLabelMedium"
+                            android:textColor="?attr/colorOnSurfaceVariant" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:text="@string/acerca_de_desarrolladores"
+                            android:textAppearance="?attr/textAppearanceBodyLarge"
+                            android:textColor="?attr/colorOnSurface" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <com.google.android.material.divider.MaterialDivider
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:text="@string/acerca_de_desarrolladores"
-                    android:textColor="?attr/colorOnSurface" />
-
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:layout_marginTop="@dimen/spacing_medium"
-                    android:layout_marginBottom="@dimen/spacing_medium"
-                    android:background="?attr/colorOutlineVariant" />
+                    android:layout_marginStart="48dp"
+                    android:layout_marginTop="12dp"
+                    android:layout_marginBottom="12dp" />
 
                 <!-- Materia -->
-                <TextView
-                    android:textAppearance="?attr/textAppearanceLabelMedium"
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="@string/acerca_de_materia_titulo"
-                    android:textColor="?attr/colorOnSurface" />
+                    android:orientation="horizontal">
 
-                <TextView
-                    android:textAppearance="?attr/textAppearanceBodyLarge"
+                    <ImageView
+                        android:layout_width="36dp"
+                        android:layout_height="36dp"
+                        android:background="@drawable/bg_circulo_tonal"
+                        android:importantForAccessibility="no"
+                        android:padding="8dp"
+                        app:srcCompat="@drawable/ic_school_24"
+                        app:tint="?attr/colorOnSecondaryContainer" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/acerca_de_materia_titulo"
+                            android:textAppearance="?attr/textAppearanceLabelMedium"
+                            android:textColor="?attr/colorOnSurfaceVariant" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:text="@string/acerca_de_materia"
+                            android:textAppearance="?attr/textAppearanceBodyLarge"
+                            android:textColor="?attr/colorOnSurface" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <com.google.android.material.divider.MaterialDivider
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:text="@string/acerca_de_materia"
-                    android:textColor="?attr/colorOnSurface" />
-
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:layout_marginTop="@dimen/spacing_medium"
-                    android:layout_marginBottom="@dimen/spacing_medium"
-                    android:background="?attr/colorOutlineVariant" />
+                    android:layout_marginStart="48dp"
+                    android:layout_marginTop="12dp"
+                    android:layout_marginBottom="12dp" />
 
                 <!-- Institución -->
-                <TextView
-                    android:textAppearance="?attr/textAppearanceLabelMedium"
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="@string/acerca_de_institucion_titulo"
-                    android:textColor="?attr/colorOnSurface" />
+                    android:orientation="horizontal">
 
-                <TextView
-                    android:textAppearance="?attr/textAppearanceBodyLarge"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:text="@string/acerca_de_institucion"
-                    android:textColor="?attr/colorOnSurface" />
+                    <ImageView
+                        android:layout_width="36dp"
+                        android:layout_height="36dp"
+                        android:background="@drawable/bg_circulo_tonal"
+                        android:importantForAccessibility="no"
+                        android:padding="8dp"
+                        app:srcCompat="@drawable/ic_business_24"
+                        app:tint="?attr/colorOnSecondaryContainer" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/acerca_de_institucion_titulo"
+                            android:textAppearance="?attr/textAppearanceLabelMedium"
+                            android:textColor="?attr/colorOnSurfaceVariant" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:text="@string/acerca_de_institucion"
+                            android:textAppearance="?attr/textAppearanceBodyLarge"
+                            android:textColor="?attr/colorOnSurface" />
+                    </LinearLayout>
+                </LinearLayout>
 
             </LinearLayout>
 

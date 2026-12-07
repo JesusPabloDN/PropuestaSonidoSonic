@@ -11,7 +11,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="@dimen/spacing_large">
+        android:padding="@dimen/spacing_medium">
 
         <!-- 1. Encabezado de Cliente con Acciones -->
         <com.google.android.material.card.MaterialCardView
@@ -40,7 +40,11 @@
                     android:layout_marginTop="@dimen/spacing_tiny"
                     android:textColor="?attr/colorOnSurfaceVariant"
                     android:textAppearance="?attr/textAppearanceBodyLarge"
-                    tools:text="Tel: (747) 123-4567" />
+                    tools:text="Tel: (747) 123-4567"
+                    android:drawablePadding="8dp"
+                    android:gravity="center_vertical"
+                    app:drawableStartCompat="@drawable/ic_phone_16"
+                    app:drawableTint="?attr/colorOnSurfaceVariant" />
 
                 <TextView
                     android:id="@+id/tvClienteDetalleCorreo"
@@ -51,7 +55,11 @@
                     android:textAppearance="?attr/textAppearanceBodyLarge"
                     android:visibility="gone"
                     tools:text="mariana@example.com"
-                    tools:visibility="visible" />
+                    tools:visibility="visible"
+                    android:drawablePadding="8dp"
+                    android:gravity="center_vertical"
+                    app:drawableStartCompat="@drawable/ic_mail_16"
+                    app:drawableTint="?attr/colorOnSurfaceVariant" />
 
                 <LinearLayout
                     android:layout_width="match_parent"

@@ -7,11 +7,9 @@
     android:layout_height="wrap_content"
     android:layout_marginStart="@dimen/spacing_medium"
     android:layout_marginEnd="@dimen/spacing_medium"
-    android:layout_marginTop="@dimen/spacing_small"
-    android:layout_marginBottom="@dimen/spacing_small"
+    android:layout_marginBottom="12dp"
     android:clickable="true"
-    android:focusable="true"
-    style="@style/Widget.SonidoSonic.CardView.Elevated">
+    android:focusable="true">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -22,8 +20,8 @@
             android:id="@+id/ivFotoPaquete"
             android:layout_width="match_parent"
             android:layout_height="160dp"
-            android:scaleType="centerCrop"
             android:contentDescription="@string/nav_catalogo"
+            android:scaleType="centerCrop"
             tools:src="@drawable/bocinajbl" />
 
         <LinearLayout
@@ -36,8 +34,8 @@
                 android:id="@+id/tvNombrePaquete"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:textColor="?attr/colorOnSurface"
                 android:textAppearance="?attr/textAppearanceTitleMedium"
+                android:textColor="?attr/colorOnSurface"
                 tools:text="Paquete Fiesta Pro" />
 
             <TextView
@@ -45,38 +43,63 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:maxLines="2"
                 android:ellipsize="end"
+                android:maxLines="2"
+                android:textAppearance="?attr/textAppearanceBodyMedium"
                 android:textColor="?attr/colorOnSurfaceVariant"
-                android:textAppearance="?attr/textAppearanceBodyLarge"
-                tools:text="Sonido completo para eventos medianos de hasta 100 personas con iluminación." />
+                tools:text="Sonido completo para eventos medianos de hasta 100 personas." />
 
+            <com.google.android.material.divider.MaterialDivider
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:layout_marginBottom="12dp" />
+
+            <!-- Precio por evento y horas incluidas, como la tarjeta de Paquetes del socio -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_small"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
                 <TextView
-                    android:id="@+id/tvPrecioDuracionPaquete"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:textColor="?attr/colorOnSurface"
-                    android:textAppearance="?attr/textAppearanceTitleSmall"
-                    tools:text="Desde $3,500.00 · 4 h incluidas" />
-
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/chipEquiposPaquete"
+                    android:id="@+id/tvPrecioPaquete"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:clickable="false"
-                    android:focusable="false"
-                    app:chipMinHeight="32dp"
-                    tools:text="4 equipos" />
+                    android:textAppearance="@style/TextAppearance.SonidoSonic.Monto.Grande"
+                    android:textColor="?attr/colorPrimary"
+                    tools:text="$3,500.00" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/spacing_small"
+                    android:layout_weight="1"
+                    android:text="@string/paquete_por_evento"
+                    android:textAppearance="?attr/textAppearanceBodySmall"
+                    android:textColor="?attr/colorOnSurfaceVariant" />
+
+                <TextView
+                    android:id="@+id/tvDuracionPaquete"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textAppearance="?attr/textAppearanceBodySmall"
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    tools:text="4 h incluidas" />
 
             </LinearLayout>
+
+            <!-- Lo que incluye -->
+            <TextView
+                android:id="@+id/tvComponentesPaquete"
+                style="@style/Widget.SonidoSonic.Etiqueta"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:ellipsize="end"
+                android:maxLines="2"
+                android:textColor="?attr/colorOnSurface"
+                tools:text="2× Bocina · 1× Mezcladora" />
 
         </LinearLayout>
 

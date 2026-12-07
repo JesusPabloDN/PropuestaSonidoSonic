@@ -3,6 +3,9 @@ package com.example.propuestasonidosonic.ui.cliente;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.text.Editable;
+import android.text.TextWatcher;
+import android.widget.EditText;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -27,7 +30,8 @@ import com.example.propuestasonidosonic.model.Usuario;
 import com.example.propuestasonidosonic.util.Reloj;
 import com.example.propuestasonidosonic.data.SessionManager;
 import com.google.android.material.button.MaterialButton;
-import com.google.android.material.button.MaterialButtonToggleGroup;
+import com.example.propuestasonidosonic.domain.FiltrosBusqueda;
+import com.google.android.material.tabs.TabLayout;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -36,7 +40,9 @@ public class ClientePedidosFragment extends Fragment implements PedidoClienteAda
 
     private static final String KEY_MOSTRAR_ACTIVOS = "mostrar_activos";
 
-    private MaterialButtonToggleGroup toggleGroupPedidos;
+    private TabLayout tabsPedidosCliente;
+    private EditText etBuscarPedidoCliente;
+    private String busqueda = "";
     private RecyclerView rvPedidosCliente;
     private View layoutEstadoVacio;
     private TextView tvVacioMensaje;
@@ -66,6 +72,7 @@ public class ClientePedidosFragment extends Fragment implements PedidoClienteAda
         super.onCreate(savedInstanceState);
         if (savedInstanceState != null) {
             mostrarActivos = savedInstanceState.getBoolean(KEY_MOSTRAR_ACTIVOS, true);
+            busqueda = savedInstanceState.getString("busqueda", "");
         }
     }
 
@@ -85,7 +92,8 @@ public class ClientePedidosFragment extends Fragment implements PedidoClienteAda
         sessionManager = container.getSessionManager();
         reloj = container.getReloj();
 
-        toggleGroupPedidos = view.findViewById(R.id.toggleGroupPedidos);
+        tabsPedidosCliente = view.findViewById(R.id.tabsPedidosCliente);
+        etBuscarPedidoCliente = view.findViewById(R.id.etBuscarPedidoCliente);
         rvPedidosCliente = view.findViewById(R.id.rvPedidosCliente);
         layoutEstadoVacio = view.findViewById(R.id.layoutEstadoVacio);
         tvVacioMensaje = view.findViewById(R.id.tvVacioMensaje);
@@ -96,12 +104,39 @@ public class ClientePedidosFragment extends Fragment implements PedidoClienteAda
         rvPedidosCliente.setLayoutManager(new LinearLayoutManager(requireContext()));
         rvPedidosCliente.setAdapter(adapter);
 
-        toggleGroupPedidos.check(mostrarActivos ? R.id.btnTabActivos : R.id.btnTabHistorial);
-        toggleGroupPedidos.addOnButtonCheckedListener((group, checkedId, isChecked) -> {
-            if (isChecked) {
-                mostrarActivos = (checkedId == R.id.btnTabActivos);
+        // Selector segmentado igual al de Pedidos del socio
+        tabsPedidosCliente.removeAllTabs();
+        tabsPedidosCliente.addTab(tabsPedidosCliente.newTab().setText(R.string.tab_activos));
+        tabsPedidosCliente.addTab(tabsPedidosCliente.newTab().setText(R.string.tab_historial));
+        TabLayout.Tab tab = tabsPedidosCliente.getTabAt(mostrarActivos ? 0 : 1);
+        if (tab != null) tab.select();
+        tabsPedidosCliente.addOnTabSelectedListener(new TabLayout.OnTabSelectedListener() {
+            @Override
+            public void onTabSelected(TabLayout.Tab t) {
+                mostrarActivos = t.getPosition() == 0;
                 actualizarLista();
             }
+
+            @Override
+            public void onTabUnselected(TabLayout.Tab t) {}
+
+            @Override
+            public void onTabReselected(TabLayout.Tab t) {}
+        });
+
+        etBuscarPedidoCliente.setText(busqueda);
+        etBuscarPedidoCliente.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                busqueda = s != null ? s.toString() : "";
+                actualizarLista();
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {}
         });
 
         btnVerCatalogo.setOnClickListener(v -> {
@@ -143,6 +178,7 @@ public class ClientePedidosFragment extends Fragment implements PedidoClienteAda
     public void onSaveInstanceState(@NonNull Bundle outState) {
         super.onSaveInstanceState(outState);
         outState.putBoolean(KEY_MOSTRAR_ACTIVOS, mostrarActivos);
+        outState.putString("busqueda", busqueda);
     }
 
     private void actualizarLista() {
@@ -162,12 +198,17 @@ public class ClientePedidosFragment extends Fragment implements PedidoClienteAda
             pedidosFiltrados = PedidosClienteUtils.historial(pedidosCliente, ahora);
         }
 
+        boolean hayBusqueda = !busqueda.trim().isEmpty();
+        pedidosFiltrados = FiltrosBusqueda.filtrarEventos(pedidosFiltrados, busqueda);
         adapter.submitList(pedidosFiltrados);
 
         if (pedidosFiltrados.isEmpty()) {
             layoutEstadoVacio.setVisibility(View.VISIBLE);
             rvPedidosCliente.setVisibility(View.GONE);
-            tvVacioMensaje.setText(mostrarActivos
+            btnVerCatalogo.setVisibility(hayBusqueda ? View.GONE : View.VISIBLE);
+            tvVacioMensaje.setText(hayBusqueda
+                    ? R.string.empty_pedidos_sin_resultados
+                    : mostrarActivos
                     ? R.string.empty_pedidos_cliente_activos
                     : R.string.empty_pedidos_cliente_historial);
         } else {

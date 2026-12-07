@@ -1,6 +1,9 @@
 package com.example.propuestasonidosonic.ui.cliente;
 
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
+import android.widget.EditText;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -17,10 +20,12 @@ import com.example.propuestasonidosonic.SonidoSonicApp;
 import com.example.propuestasonidosonic.adapter.PaqueteClienteAdapter;
 import com.example.propuestasonidosonic.data.PaqueteRepository;
 import com.example.propuestasonidosonic.data.SessionManager;
+import com.example.propuestasonidosonic.domain.FiltrosBusqueda;
 import com.example.propuestasonidosonic.domain.ReservaClienteUtils;
 import com.example.propuestasonidosonic.model.Paquete;
 import com.example.propuestasonidosonic.model.Usuario;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class ClienteHomeFragment extends Fragment {
@@ -28,6 +33,10 @@ public class ClienteHomeFragment extends Fragment {
     private TextView tvSaludoCliente;
     private RecyclerView rvPaquetesCliente;
     private View layoutEmptyCatalogo;
+    private TextView tvEmptyCatalogo;
+    private EditText etBuscarPaqueteCliente;
+    private List<Paquete> visibles = new ArrayList<>();
+    private String busqueda = "";
     private PaqueteClienteAdapter adapter;
 
     private PaqueteRepository paqueteRepository;
@@ -49,6 +58,25 @@ public class ClienteHomeFragment extends Fragment {
         tvSaludoCliente = view.findViewById(R.id.tvSaludoCliente);
         rvPaquetesCliente = view.findViewById(R.id.rvPaquetesCliente);
         layoutEmptyCatalogo = view.findViewById(R.id.layoutEmptyCatalogo);
+        tvEmptyCatalogo = view.findViewById(R.id.tvEmptyCatalogo);
+        etBuscarPaqueteCliente = view.findViewById(R.id.etBuscarPaqueteCliente);
+        if (savedInstanceState != null) {
+            busqueda = savedInstanceState.getString("busqueda", "");
+        }
+        etBuscarPaqueteCliente.setText(busqueda);
+        etBuscarPaqueteCliente.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                busqueda = s != null ? s.toString() : "";
+                mostrarPaquetes();
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {}
+        });
 
         // Saludo personalizado
         Usuario usuario = sessionManager.getUsuarioActual();
@@ -64,18 +92,30 @@ public class ClienteHomeFragment extends Fragment {
     private void cargarPaquetes() {
         if (paqueteRepository != null) {
             paqueteRepository.getPaquetes().observe(getViewLifecycleOwner(), paquetes -> {
-                List<Paquete> visibles = ReservaClienteUtils.paquetesVisibles(paquetes);
-                adapter.setPaquetes(visibles);
-
-                if (visibles.isEmpty()) {
-                    layoutEmptyCatalogo.setVisibility(View.VISIBLE);
-                    rvPaquetesCliente.setVisibility(View.GONE);
-                } else {
-                    layoutEmptyCatalogo.setVisibility(View.GONE);
-                    rvPaquetesCliente.setVisibility(View.VISIBLE);
-                }
+                visibles = ReservaClienteUtils.paquetesVisibles(paquetes);
+                mostrarPaquetes();
             });
         }
+    }
+
+    /** Aplica la búsqueda (nombre del paquete o pieza) y muestra la lista o el estado vacío. */
+    private void mostrarPaquetes() {
+        if (!isAdded() || adapter == null) return;
+        boolean hayBusqueda = !busqueda.trim().isEmpty();
+        List<Paquete> lista = hayBusqueda
+                ? FiltrosBusqueda.filtrarPaquetes(visibles, busqueda, FiltrosBusqueda.PAQUETES_TODOS)
+                : visibles;
+        adapter.setPaquetes(lista);
+        boolean vacio = lista.isEmpty();
+        layoutEmptyCatalogo.setVisibility(vacio ? View.VISIBLE : View.GONE);
+        rvPaquetesCliente.setVisibility(vacio ? View.GONE : View.VISIBLE);
+        tvEmptyCatalogo.setText(hayBusqueda ? R.string.empty_paquetes_sin_resultados : R.string.empty_catalogo);
+    }
+
+    @Override
+    public void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putString("busqueda", busqueda);
     }
 
     private void abrirDetallePaquete(Paquete paquete) {

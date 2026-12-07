@@ -31,6 +31,7 @@ import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.color.MaterialColors;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.materialswitch.MaterialSwitch;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -61,6 +62,8 @@ public class MainActivity extends AppCompatActivity {
     private LinearLayout drawerItemTheme;
     private ImageView ivDrawerThemeIcon;
     private TextView tvDrawerThemeLabel;
+    private MaterialSwitch switchDrawerTema;
+    private View dividerDrawerGestion;
     private LinearLayout drawerItemLogout;
     private TextView tvDrawerVersion;
     private TextView tvChipRol;
@@ -114,6 +117,8 @@ public class MainActivity extends AppCompatActivity {
         drawerItemTheme = findViewById(R.id.drawerItemTheme);
         ivDrawerThemeIcon = findViewById(R.id.ivDrawerThemeIcon);
         tvDrawerThemeLabel = findViewById(R.id.tvDrawerThemeLabel);
+        switchDrawerTema = findViewById(R.id.switchDrawerTema);
+        dividerDrawerGestion = findViewById(R.id.dividerDrawerGestion);
         drawerItemLogout = findViewById(R.id.drawerItemLogout);
         tvDrawerVersion = findViewById(R.id.tvDrawerVersion);
         tvChipRol = findViewById(R.id.tvChipRol);
@@ -335,15 +340,21 @@ public class MainActivity extends AppCompatActivity {
     private void resaltarItem(LinearLayout item, boolean seleccionado) {
         if (item == null) return;
         item.setBackgroundResource(seleccionado ? R.drawable.bg_drawer_item_activo : R.drawable.bg_drawer_item);
-        int colorContenido = MaterialColors.getColor(item, seleccionado
+        // Sin seleccionar: texto OnSurface; íconos Primary en Gestión y OnSurfaceVariant en lo demás
+        boolean esGestion = item == drawerItemEquipo || item == drawerItemClientes;
+        int colorTexto = MaterialColors.getColor(item, seleccionado
                 ? com.google.android.material.R.attr.colorOnSecondaryContainer
+                : com.google.android.material.R.attr.colorOnSurface);
+        int colorIcono = MaterialColors.getColor(item, seleccionado
+                ? com.google.android.material.R.attr.colorOnSecondaryContainer
+                : esGestion ? androidx.appcompat.R.attr.colorPrimary
                 : com.google.android.material.R.attr.colorOnSurfaceVariant);
         for (int i = 0; i < item.getChildCount(); i++) {
             View hijo = item.getChildAt(i);
             if (hijo instanceof ImageView) {
-                ImageViewCompat.setImageTintList((ImageView) hijo, ColorStateList.valueOf(colorContenido));
+                ImageViewCompat.setImageTintList((ImageView) hijo, ColorStateList.valueOf(colorIcono));
             } else if (hijo instanceof TextView) {
-                ((TextView) hijo).setTextColor(colorContenido);
+                ((TextView) hijo).setTextColor(colorTexto);
             }
         }
     }
@@ -395,6 +406,7 @@ public class MainActivity extends AppCompatActivity {
                 drawerItemEquipo.setVisibility(esSocio ? View.VISIBLE : View.GONE);
                 drawerItemClientes.setVisibility(esSocio ? View.VISIBLE : View.GONE);
                 tvDrawerSeccionCuentaNegocio.setVisibility(esSocio ? View.VISIBLE : View.GONE);
+                dividerDrawerGestion.setVisibility(esSocio ? View.VISIBLE : View.GONE);
                 drawerItemPerfil.setVisibility(View.VISIBLE);
                 drawerItemPoliticas.setVisibility(esSocio ? View.VISIBLE : View.GONE);
                 drawerItemImpresora.setVisibility(esSocio ? View.VISIBLE : View.GONE);
@@ -425,6 +437,7 @@ public class MainActivity extends AppCompatActivity {
                 drawerItemEquipo.setVisibility(View.GONE);
                 drawerItemClientes.setVisibility(View.GONE);
                 tvDrawerSeccionCuentaNegocio.setVisibility(View.GONE);
+                dividerDrawerGestion.setVisibility(View.GONE);
                 drawerItemPerfil.setVisibility(View.GONE);
                 drawerItemPoliticas.setVisibility(View.GONE);
                 drawerItemImpresora.setVisibility(View.GONE);
@@ -451,6 +464,8 @@ public class MainActivity extends AppCompatActivity {
 
         drawerItemTheme.setOnClickListener(v -> {
             boolean darkModeActual = ThemeHelper.isDarkMode(this);
+            // El interruptor se mueve antes de que la actividad se recree con el nuevo tema
+            switchDrawerTema.setChecked(!darkModeActual);
             ThemeHelper.setDarkMode(this, !darkModeActual);
         });
 
@@ -468,15 +483,14 @@ public class MainActivity extends AppCompatActivity {
         });
     }
 
+    /** "Modo oscuro" con interruptor: encendido cuando el tema oscuro está activo. */
     private void actualizarVistaTema() {
         boolean darkMode = ThemeHelper.isDarkMode(this);
-        if (darkMode) {
-            ivDrawerThemeIcon.setImageResource(R.drawable.ic_light_mode_24);
-            tvDrawerThemeLabel.setText(R.string.menu_modo_claro);
-        } else {
-            ivDrawerThemeIcon.setImageResource(R.drawable.ic_dark_mode_24);
-            tvDrawerThemeLabel.setText(R.string.menu_modo_oscuro);
-        }
+        ivDrawerThemeIcon.setImageResource(R.drawable.ic_dark_mode_24);
+        tvDrawerThemeLabel.setText(R.string.menu_modo_oscuro);
+        switchDrawerTema.setChecked(darkMode);
+        drawerItemTheme.setContentDescription(getString(darkMode
+                ? R.string.desc_tema_desactivar_oscuro : R.string.desc_tema_activar_oscuro));
     }
 
     private void configurarBackPressed() {

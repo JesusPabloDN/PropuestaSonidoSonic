@@ -4,84 +4,150 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:paddingStart="@dimen/spacing_medium"
-    android:paddingTop="@dimen/spacing_medium"
-    android:paddingEnd="@dimen/spacing_medium"
-    android:background="?attr/colorSurface">
+    android:background="?attr/colorSurface"
+    android:orientation="vertical">
 
-    <!-- Encabezado con Saludo -->
+    <!-- Saludo y resumen, como el encabezado del Dashboard del socio -->
     <TextView
         android:id="@+id/tvSaludoAsistente"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:textColor="?attr/colorOnSurface"
+        android:layout_marginStart="@dimen/spacing_medium"
+        android:layout_marginTop="@dimen/spacing_medium"
+        android:layout_marginEnd="@dimen/spacing_medium"
         android:textAppearance="?attr/textAppearanceHeadlineSmall"
-        tools:text="Hola, Carlos" />
+        android:textColor="?attr/colorOnSurface"
+        tools:text="Hola, Luis" />
 
-    <!-- Selector Próximos | Pasados -->
-    <com.google.android.material.button.MaterialButtonToggleGroup
-        android:id="@+id/btnGroupAsistenteEventos"
+    <TextView
+        android:id="@+id/tvResumenAsistente"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/spacing_medium"
+        android:layout_marginTop="2dp"
+        android:layout_marginEnd="@dimen/spacing_medium"
+        android:textAppearance="?attr/textAppearanceBodyMedium"
+        android:textColor="?attr/colorOnSurfaceVariant"
+        tools:text="Tienes 2 eventos próximos · encargado de 1" />
+
+    <!-- Selector segmentado: Próximos | Pasados -->
+    <com.google.android.material.tabs.TabLayout
+        android:id="@+id/tabsEventosAsistente"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/spacing_medium"
         android:layout_marginTop="@dimen/spacing_medium"
-        android:layout_marginBottom="@dimen/spacing_small"
-        app:selectionRequired="true"
-        app:singleSelection="true">
+        android:layout_marginEnd="@dimen/spacing_medium" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnProximos"
-            style="@style/Widget.Material3.Button.OutlinedButton"
-            android:layout_width="0dp"
+    <!-- Buscador por evento, cliente, paquete o lugar -->
+    <com.google.android.material.card.MaterialCardView
+        style="@style/Widget.SonidoSonic.CardView.Buscador"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/spacing_medium"
+        android:layout_marginTop="@dimen/spacing_medium"
+        android:layout_marginEnd="@dimen/spacing_medium"
+        android:layout_marginBottom="@dimen/spacing_small">
+
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="@string/tab_proximos" />
+            android:gravity="center_vertical"
+            android:minHeight="52dp"
+            android:orientation="horizontal"
+            android:paddingStart="@dimen/spacing_medium"
+            android:paddingEnd="@dimen/spacing_medium">
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnPasados"
-            style="@style/Widget.Material3.Button.OutlinedButton"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="@string/tab_pasados" />
+            <ImageView
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_search"
+                app:tint="?attr/colorOnSurface" />
 
-    </com.google.android.material.button.MaterialButtonToggleGroup>
+            <EditText
+                android:id="@+id/etBuscarEvento"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:layout_weight="1"
+                android:background="@null"
+                android:hint="@string/hint_buscar_evento"
+                android:imeOptions="actionSearch"
+                android:importantForAutofill="no"
+                android:inputType="text"
+                android:singleLine="true"
+                android:textAppearance="?attr/textAppearanceBodyLarge"
+                android:textColor="?attr/colorOnSurface"
+                android:textColorHint="?attr/colorOnSurfaceVariant" />
+
+        </LinearLayout>
+
+    </com.google.android.material.card.MaterialCardView>
 
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1">
 
-        <!-- Lista de Eventos -->
+        <!-- Lista de eventos asignados -->
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/rvEventosAsistente"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:clipToPadding="false"
-            android:paddingBottom="@dimen/spacing_large"
+            android:paddingTop="@dimen/spacing_small"
+            android:paddingBottom="88dp"
             tools:listitem="@layout/item_evento_asistente" />
 
-        <!-- Estado Vacío -->
-        <LinearLayout
+        <!-- Estado vacío en tarjeta, como en Agenda -->
+        <com.google.android.material.card.MaterialCardView
             android:id="@+id/layoutEmptyAsistente"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:gravity="center"
-            android:orientation="vertical"
-            android:padding="@dimen/spacing_large"
+            android:layout_height="wrap_content"
+            android:layout_margin="@dimen/spacing_medium"
             android:visibility="gone"
             tools:visibility="visible">
 
-            <TextView
-                android:id="@+id/tvEmptyMensaje"
-                android:layout_width="wrap_content"
+            <LinearLayout
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:gravity="center"
-                android:textColor="?attr/colorOnSurfaceVariant"
-                android:textAppearance="?attr/textAppearanceBodyLarge"
-                tools:text="No tienes eventos próximos" />
+                android:gravity="center_horizontal"
+                android:orientation="vertical"
+                android:padding="@dimen/spacing_large">
 
-        </LinearLayout>
+                <ImageView
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:background="@drawable/bg_circulo_tonal"
+                    android:contentDescription="@null"
+                    android:padding="12dp"
+                    android:src="@drawable/ic_event_24"
+                    app:tint="?attr/colorOnSecondaryContainer" />
+
+                <TextView
+                    android:id="@+id/tvEmptyMensaje"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_medium"
+                    android:gravity="center"
+                    android:textAppearance="?attr/textAppearanceTitleMedium"
+                    android:textColor="?attr/colorOnSurface"
+                    tools:text="No tienes eventos próximos" />
+
+                <TextView
+                    android:id="@+id/tvEmptyDetalle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_tiny"
+                    android:gravity="center"
+                    android:text="@string/empty_asistente_detalle"
+                    android:textAppearance="?attr/textAppearanceBodyMedium"
+                    android:textColor="?attr/colorOnSurfaceVariant" />
+
+            </LinearLayout>
+
+        </com.google.android.material.card.MaterialCardView>
 
     </FrameLayout>
 

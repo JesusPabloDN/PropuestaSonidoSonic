@@ -11,6 +11,7 @@ import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.propuestasonidosonic.R;
+import com.example.propuestasonidosonic.domain.PerfilUtils;
 import com.example.propuestasonidosonic.model.Usuario;
 import com.example.propuestasonidosonic.util.BadgeUtils;
 import com.google.android.material.color.MaterialColors;
@@ -83,9 +84,11 @@ public class PersonalAdapter extends RecyclerView.Adapter<PersonalAdapter.Person
         private final TextView tvEstadoBadge;
         private final TextView tvCorreo;
         private final TextView tvTelefono;
+        private final TextView tvIniciales;
 
         public PersonalViewHolder(@NonNull View itemView) {
             super(itemView);
+            tvIniciales = itemView.findViewById(R.id.tvIniciales);
             tvNombre = itemView.findViewById(R.id.tvNombre);
             tvRolBadge = itemView.findViewById(R.id.tvRolBadge);
             tvEstadoBadge = itemView.findViewById(R.id.tvEstadoBadge);
@@ -96,6 +99,7 @@ public class PersonalAdapter extends RecyclerView.Adapter<PersonalAdapter.Person
         public void bind(Usuario usuario, OnPersonalClickListener listener) {
             Context context = itemView.getContext();
             tvNombre.setText(usuario.getNombre());
+            tvIniciales.setText(PerfilUtils.iniciales(usuario.getNombre()));
             tvCorreo.setText(usuario.getCorreo());
             tvTelefono.setText(usuario.getTelefono());
 

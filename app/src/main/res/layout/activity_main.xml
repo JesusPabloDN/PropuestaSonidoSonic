@@ -83,10 +83,7 @@
             android:focusable="true"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:paddingStart="@dimen/spacing_large"
-            android:paddingTop="@dimen/spacing_large"
-            android:paddingEnd="@dimen/spacing_large"
-            android:paddingBottom="@dimen/spacing_medium">
+            android:padding="@dimen/spacing_medium">
 
             <!-- Círculo con iniciales -->
             <TextView
@@ -102,7 +99,7 @@
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/spacing_medium"
+                android:layout_marginStart="12dp"
                 android:layout_weight="1"
                 android:orientation="vertical">
 
@@ -112,18 +109,25 @@
                     android:layout_height="wrap_content"
                     android:ellipsize="end"
                     android:maxLines="1"
-                    android:textAppearance="?attr/textAppearanceTitleLarge"
+                    android:textAppearance="@style/TextAppearance.SonidoSonic.DrawerNombre"
                     android:textColor="?attr/colorOnSurface"
                     tools:text="Nombre Usuario" />
 
+                <!-- Rol en píldora -->
                 <TextView
                     android:id="@+id/tvDrawerUserRole"
-                    android:layout_width="match_parent"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:textAppearance="?attr/textAppearanceLabelLarge"
-                    android:textColor="?attr/colorTertiary"
-                    tools:text="Socio" />
+                    android:layout_marginTop="4dp"
+                    android:layout_marginBottom="4dp"
+                    android:background="@drawable/bg_pildora_secundaria"
+                    android:paddingStart="8dp"
+                    android:paddingTop="3dp"
+                    android:paddingEnd="8dp"
+                    android:paddingBottom="3dp"
+                    android:textAppearance="?attr/textAppearanceLabelSmall"
+                    android:textColor="?attr/colorOnSecondaryContainer"
+                    tools:text="Socio Administrador" />
 
                 <TextView
                     android:id="@+id/tvDrawerUserEmail"
@@ -163,11 +167,11 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:paddingStart="@dimen/drawer_item_padding"
-                    android:paddingTop="@dimen/spacing_medium"
+                    android:paddingTop="@dimen/spacing_small"
                     android:paddingEnd="@dimen/drawer_item_padding"
-                    android:paddingBottom="@dimen/spacing_small"
+                    android:paddingBottom="@dimen/spacing_tiny"
                     android:text="@string/drawer_seccion_gestion"
-                    android:textAppearance="?attr/textAppearanceTitleSmall"
+                    android:textAppearance="?attr/textAppearanceLabelMedium"
                     android:textColor="?attr/colorOnSurfaceVariant"
                     android:visibility="gone" />
 
@@ -192,16 +196,16 @@
                         android:layout_height="24dp"
                         android:contentDescription="@string/menu_equipo_trabajo"
                         android:src="@drawable/ic_group_24"
-                        app:tint="?attr/colorOnSurfaceVariant" />
+                        app:tint="?attr/colorPrimary" />
 
                     <TextView
                         android:id="@+id/tvDrawerEquipoLabel"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="@dimen/spacing_medium"
+                        android:layout_marginStart="12dp"
                         android:text="@string/menu_equipo_trabajo"
                         android:textAppearance="?attr/textAppearanceLabelLarge"
-                        android:textColor="?attr/colorOnSurfaceVariant" />
+                        android:textColor="?attr/colorOnSurface" />
 
                 </LinearLayout>
 
@@ -226,31 +230,40 @@
                         android:layout_height="24dp"
                         android:contentDescription="@string/menu_clientes"
                         android:src="@drawable/ic_contacts_24"
-                        app:tint="?attr/colorOnSurfaceVariant" />
+                        app:tint="?attr/colorPrimary" />
 
                     <TextView
                         android:id="@+id/tvDrawerClientesLabel"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="@dimen/spacing_medium"
+                        android:layout_marginStart="12dp"
                         android:text="@string/menu_clientes"
                         android:textAppearance="?attr/textAppearanceLabelLarge"
-                        android:textColor="?attr/colorOnSurfaceVariant" />
+                        android:textColor="?attr/colorOnSurface" />
 
                 </LinearLayout>
+
+                <!-- Divisor entre grupos (solo Socio, porque Gestión solo existe para Socio) -->
+                <com.google.android.material.divider.MaterialDivider
+                    android:id="@+id/dividerDrawerGestion"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/spacing_medium"
+                    android:layout_marginTop="@dimen/spacing_small"
+                    android:layout_marginEnd="@dimen/spacing_medium"
+                    android:visibility="gone" />
 
                 <!-- SECCIÓN CUENTA Y NEGOCIO (Título visible solo para Socio) -->
                 <TextView
                     android:id="@+id/tvDrawerSeccionCuentaNegocio"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/spacing_small"
                     android:paddingStart="@dimen/drawer_item_padding"
-                    android:paddingTop="@dimen/spacing_medium"
+                    android:paddingTop="@dimen/spacing_small"
                     android:paddingEnd="@dimen/drawer_item_padding"
-                    android:paddingBottom="@dimen/spacing_small"
+                    android:paddingBottom="@dimen/spacing_tiny"
                     android:text="@string/drawer_seccion_cuenta_negocio"
-                    android:textAppearance="?attr/textAppearanceTitleSmall"
+                    android:textAppearance="?attr/textAppearanceLabelMedium"
                     android:textColor="?attr/colorOnSurfaceVariant"
                     android:visibility="gone" />
 
@@ -280,10 +293,10 @@
                         android:id="@+id/tvDrawerPerfilLabel"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="@dimen/spacing_medium"
+                        android:layout_marginStart="12dp"
                         android:text="@string/menu_mi_perfil"
                         android:textAppearance="?attr/textAppearanceLabelLarge"
-                        android:textColor="?attr/colorOnSurfaceVariant" />
+                        android:textColor="?attr/colorOnSurface" />
 
                 </LinearLayout>
 
@@ -314,10 +327,10 @@
                         android:id="@+id/tvDrawerPoliticasLabel"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="@dimen/spacing_medium"
+                        android:layout_marginStart="12dp"
                         android:text="@string/menu_politicas_negocio"
                         android:textAppearance="?attr/textAppearanceLabelLarge"
-                        android:textColor="?attr/colorOnSurfaceVariant" />
+                        android:textColor="?attr/colorOnSurface" />
 
                 </LinearLayout>
 
@@ -348,12 +361,19 @@
                         android:id="@+id/tvDrawerImpresoraLabel"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="@dimen/spacing_medium"
+                        android:layout_marginStart="12dp"
                         android:text="@string/menu_impresora"
                         android:textAppearance="?attr/textAppearanceLabelLarge"
-                        android:textColor="?attr/colorOnSurfaceVariant" />
+                        android:textColor="?attr/colorOnSurface" />
 
                 </LinearLayout>
+
+                <com.google.android.material.divider.MaterialDivider
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/spacing_medium"
+                    android:layout_marginTop="@dimen/spacing_small"
+                    android:layout_marginEnd="@dimen/spacing_medium" />
 
                 <!-- SECCIÓN INFORMACIÓN -->
                 <TextView
@@ -362,11 +382,11 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/spacing_small"
                     android:paddingStart="@dimen/drawer_item_padding"
-                    android:paddingTop="@dimen/spacing_medium"
+                    android:paddingTop="@dimen/spacing_small"
                     android:paddingEnd="@dimen/drawer_item_padding"
-                    android:paddingBottom="@dimen/spacing_small"
+                    android:paddingBottom="@dimen/spacing_tiny"
                     android:text="@string/drawer_seccion_informacion"
-                    android:textAppearance="?attr/textAppearanceTitleSmall"
+                    android:textAppearance="?attr/textAppearanceLabelMedium"
                     android:textColor="?attr/colorOnSurfaceVariant" />
 
                 <!-- Opción: Ayuda (Todos los roles) -->
@@ -395,10 +415,10 @@
                         android:id="@+id/tvDrawerAyudaLabel"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="@dimen/spacing_medium"
+                        android:layout_marginStart="12dp"
                         android:text="@string/menu_ayuda"
                         android:textAppearance="?attr/textAppearanceLabelLarge"
-                        android:textColor="?attr/colorOnSurfaceVariant" />
+                        android:textColor="?attr/colorOnSurface" />
 
                 </LinearLayout>
 
@@ -428,10 +448,10 @@
                         android:id="@+id/tvDrawerAcercaDeLabel"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="@dimen/spacing_medium"
+                        android:layout_marginStart="12dp"
                         android:text="@string/menu_acerca_de"
                         android:textAppearance="?attr/textAppearanceLabelLarge"
-                        android:textColor="?attr/colorOnSurfaceVariant" />
+                        android:textColor="?attr/colorOnSurface" />
 
                 </LinearLayout>
 
@@ -443,12 +463,12 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content" />
 
-        <!-- Pie Fijo -->
-        <!-- Opción: Modo oscuro / Modo claro -->
+        <!-- Pie fijo: modo oscuro con interruptor y cerrar sesión -->
         <LinearLayout
             android:id="@+id/drawerItemTheme"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_tiny"
             android:background="@drawable/bg_drawer_item"
             android:clickable="true"
             android:focusable="true"
@@ -462,27 +482,37 @@
                 android:id="@+id/ivDrawerThemeIcon"
                 android:layout_width="24dp"
                 android:layout_height="24dp"
-                android:contentDescription="@string/desc_toggle_tema"
+                android:contentDescription="@null"
                 android:src="@drawable/ic_dark_mode_24"
                 app:tint="?attr/colorOnSurfaceVariant" />
 
             <TextView
                 android:id="@+id/tvDrawerThemeLabel"
-                android:layout_width="wrap_content"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/spacing_medium"
+                android:layout_marginStart="12dp"
+                android:layout_weight="1"
                 android:text="@string/menu_modo_oscuro"
                 android:textAppearance="?attr/textAppearanceLabelLarge"
-                android:textColor="?attr/colorOnSurfaceVariant" />
+                android:textColor="?attr/colorOnSurface" />
+
+            <!-- El renglón completo cambia el tema; el interruptor solo muestra el estado -->
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/switchDrawerTema"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:clickable="false"
+                android:focusable="false"
+                android:importantForAccessibility="no" />
 
         </LinearLayout>
 
-        <!-- Opción: Cerrar sesión -->
+        <!-- Opción: Cerrar sesión (en color de error) -->
         <LinearLayout
             android:id="@+id/drawerItemLogout"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@drawable/bg_drawer_item"
+            android:background="@drawable/bg_drawer_item_error"
             android:clickable="true"
             android:focusable="true"
             android:gravity="center_vertical"
@@ -497,16 +527,16 @@
                 android:layout_height="24dp"
                 android:contentDescription="@string/desc_cerrar_sesion"
                 android:src="@drawable/ic_logout_24"
-                app:tint="?attr/colorOnSurfaceVariant" />
+                app:tint="?attr/colorError" />
 
             <TextView
                 android:id="@+id/tvDrawerLogoutLabel"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/spacing_medium"
+                android:layout_marginStart="12dp"
                 android:text="@string/menu_cerrar_sesion"
                 android:textAppearance="?attr/textAppearanceLabelLarge"
-                android:textColor="?attr/colorOnSurfaceVariant" />
+                android:textColor="?attr/colorError" />
 
         </LinearLayout>
 
@@ -516,9 +546,9 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center"
-            android:paddingTop="6dp"
-            android:paddingBottom="12dp"
-            android:textAppearance="?attr/textAppearanceLabelSmall"
+            android:paddingTop="@dimen/spacing_small"
+            android:paddingBottom="@dimen/spacing_medium"
+            android:textAppearance="?attr/textAppearanceBodySmall"
             android:textColor="?attr/colorOnSurfaceVariant"
             tools:text="Sonido Sonic · v1.0" />
 

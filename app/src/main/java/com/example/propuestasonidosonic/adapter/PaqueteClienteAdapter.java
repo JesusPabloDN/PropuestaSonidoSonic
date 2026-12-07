@@ -17,7 +17,6 @@ import com.example.propuestasonidosonic.model.CategoriaEquipo;
 import com.example.propuestasonidosonic.model.ComponentePaquete;
 import com.example.propuestasonidosonic.model.Paquete;
 import com.example.propuestasonidosonic.util.FormatUtils;
-import com.google.android.material.chip.Chip;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -65,16 +64,18 @@ public class PaqueteClienteAdapter extends RecyclerView.Adapter<PaqueteClienteAd
         private final ImageView ivFoto;
         private final TextView tvNombre;
         private final TextView tvDescripcion;
-        private final TextView tvPrecioDuracion;
-        private final Chip chipEquipos;
+        private final TextView tvPrecio;
+        private final TextView tvDuracion;
+        private final TextView tvComponentes;
 
         ViewHolder(@NonNull View itemView) {
             super(itemView);
             ivFoto = itemView.findViewById(R.id.ivFotoPaquete);
             tvNombre = itemView.findViewById(R.id.tvNombrePaquete);
             tvDescripcion = itemView.findViewById(R.id.tvDescripcionPaquete);
-            tvPrecioDuracion = itemView.findViewById(R.id.tvPrecioDuracionPaquete);
-            chipEquipos = itemView.findViewById(R.id.chipEquiposPaquete);
+            tvPrecio = itemView.findViewById(R.id.tvPrecioPaquete);
+            tvDuracion = itemView.findViewById(R.id.tvDuracionPaquete);
+            tvComponentes = itemView.findViewById(R.id.tvComponentesPaquete);
 
             itemView.setOnClickListener(v -> {
                 int pos = getAdapterPosition();
@@ -95,18 +96,22 @@ public class PaqueteClienteAdapter extends RecyclerView.Adapter<PaqueteClienteAd
                 tvDescripcion.setVisibility(View.GONE);
             }
 
-            int totalPiezas = 0;
+            // Resumen "2× Bocina · 1× Mezcladora", igual que en Paquetes del socio
+            StringBuilder incluye = new StringBuilder();
             String catPrincipal = CategoriaEquipo.BOCINAS;
             if (paquete.getComponentes() != null && !paquete.getComponentes().isEmpty()) {
                 for (ComponentePaquete c : paquete.getComponentes()) {
-                    totalPiezas += c.getCantidad();
+                    if (c == null || c.getCantidad() <= 0) continue;
+                    if (incluye.length() > 0) incluye.append(" · ");
+                    incluye.append(c.getCantidad()).append("× ").append(c.getNombreModelo());
                 }
                 catPrincipal = paquete.getComponentes().get(0).getCategoria();
             }
 
-            tvPrecioDuracion.setText(context.getString(R.string.paquete_precio_desde_formato,
-                    FormatUtils.formatoMoneda(paquete.getPrecio()), paquete.getDuracionBaseHoras()));
-            chipEquipos.setText(context.getString(R.string.paquete_equipos_incluidos_formato, totalPiezas));
+            tvPrecio.setText(FormatUtils.formatoMoneda(paquete.getPrecio()));
+            tvDuracion.setText(context.getString(R.string.paquete_horas_incluidas, paquete.getDuracionBaseHoras()));
+            tvComponentes.setText(incluye);
+            tvComponentes.setVisibility(incluye.length() > 0 ? View.VISIBLE : View.GONE);
 
             int fallbackDrawable = CategoriaEquipo.getImagenPorDefecto(catPrincipal);
             if (paquete.getFotoUri() != null && !paquete.getFotoUri().trim().isEmpty()) {

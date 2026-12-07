@@ -347,6 +347,77 @@
                     android:textAppearance="?attr/textAppearanceBodyLarge"
                     tools:text="Carlos (Socio)" />
 
+                <!-- Socio que registró el pedido o aprobó la solicitud -->
+                <TextView
+                    android:id="@+id/tvAtendidoPor"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_tiny"
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    android:textAppearance="?attr/textAppearanceBodyMedium"
+                    android:visibility="gone"
+                    tools:text="Atendió: Carlos Pérez"
+                    tools:visibility="visible" />
+
+                <!-- Agente encargado de la fiesta (uno de los operadores asignados) -->
+                <com.google.android.material.divider.MaterialDivider
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_medium"
+                    android:layout_marginBottom="@dimen/spacing_small" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/label_encargado_fiesta"
+                            android:textAppearance="?attr/textAppearanceLabelLarge"
+                            android:textColor="?attr/colorOnSurfaceVariant" />
+
+                        <TextView
+                            android:id="@+id/tvEncargado"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:textAppearance="?attr/textAppearanceBodyLarge"
+                            android:textColor="?attr/colorOnSurface"
+                            tools:text="Luis Hernández" />
+
+                    </LinearLayout>
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnElegirEncargado"
+                        style="@style/Widget.Material3.Button.TonalButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:minHeight="@dimen/touch_target_min"
+                        android:text="@string/btn_elegir_encargado"
+                        android:visibility="gone"
+                        tools:visibility="visible" />
+
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/tvAvisoEncargado"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_tiny"
+                    android:textAppearance="?attr/textAppearanceBodySmall"
+                    android:textColor="?attr/colorError"
+                    android:visibility="gone"
+                    tools:text="Elige al encargado antes de la fiesta."
+                    tools:visibility="visible" />
+
             </LinearLayout>
 
         </com.google.android.material.card.MaterialCardView>
@@ -478,6 +549,17 @@
                     tools:text="Efectivo · mar 24 nov 2026 · 14:35\nConfirmó: Socio Principal" />
 
                 <!-- Ticket del pago: imprimir en la térmica o ver/compartir el PDF -->
+                <TextView
+                    android:id="@+id/tvTituloTicketPago"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_medium"
+                    android:text="@string/titulo_ticket_pago"
+                    android:textAppearance="?attr/textAppearanceLabelLarge"
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    android:visibility="gone"
+                    tools:visibility="visible" />
+
                 <LinearLayout
                     android:id="@+id/layoutBotonesTicket"
                     android:layout_width="match_parent"
@@ -505,6 +587,54 @@
                         android:layout_weight="1"
                         android:minHeight="@dimen/touch_target_min"
                         android:text="@string/btn_ver_ticket"
+                        app:icon="@drawable/ic_receipt_24" />
+
+                </LinearLayout>
+
+                <!-- Detalle del paquete: ticket para que el cliente revise el paquete, horario y
+                     precios ANTES de pagar. Disponible en todos los estados del pedido. -->
+                <TextView
+                    android:id="@+id/tvTituloTicketDetalle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_medium"
+                    android:text="@string/titulo_ticket_detalle"
+                    android:textAppearance="?attr/textAppearanceLabelLarge"
+                    android:textColor="?attr/colorOnSurfaceVariant" />
+
+                <TextView
+                    android:id="@+id/tvAyudaTicketDetalle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/ayuda_ticket_detalle"
+                    android:textAppearance="?attr/textAppearanceBodySmall"
+                    android:textColor="?attr/colorOnSurfaceVariant" />
+
+                <LinearLayout
+                    android:id="@+id/layoutBotonesDetalle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_small"
+                    android:orientation="horizontal">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnImprimirDetalle"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:minHeight="@dimen/touch_target_min"
+                        android:text="@string/btn_imprimir_ticket"
+                        app:icon="@drawable/ic_print_24" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnVerDetalle"
+                        style="@style/Widget.Material3.Button.TonalButton"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/spacing_small"
+                        android:layout_weight="1"
+                        android:minHeight="@dimen/touch_target_min"
+                        android:text="@string/btn_ver_detalle"
                         app:icon="@drawable/ic_receipt_24" />
 
                 </LinearLayout>

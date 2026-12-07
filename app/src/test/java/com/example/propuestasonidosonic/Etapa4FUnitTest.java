@@ -172,7 +172,8 @@ public class Etapa4FUnitTest {
 
     private String confirmarPago(String pedidoId, String metodo, String socioNombre) {
         AtomicReference<String> err = new AtomicReference<>();
-        pedidoRepo.confirmarPago(pedidoId, metodo, "u-socio", socioNombre, new Callback<Pedido>() {
+        pedidoRepo.confirmarPago(pedidoId, metodo, "u-socio", socioNombre,
+                PruebasEncargado.primero(pedidoRepo, pedidoId), new Callback<Pedido>() {
             @Override public void onSuccess(Pedido result) {}
             @Override public void onError(String error) { err.set(error); }
         });

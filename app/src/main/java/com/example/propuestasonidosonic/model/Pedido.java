@@ -74,6 +74,14 @@ public class Pedido {
     private String pagoConfirmadoPorId;
     private String pagoConfirmadoPorNombre;
 
+    // Socio que registró el pedido o aprobó la solicitud (nombre de sus datos personales)
+    private String atendidoPorId;
+    private String atendidoPorNombre;
+
+    // Agente encargado de la fiesta: uno de los operadores asignados y disponibles ese día
+    private String encargadoId;
+    private String encargadoNombre;
+
     // Cancelación, rechazo y reprogramación
     private String canceladoPor;
     private String motivoCancelacion;
@@ -149,6 +157,10 @@ public class Pedido {
         this.fechaPagoMillis = otro.fechaPagoMillis;
         this.pagoConfirmadoPorId = otro.pagoConfirmadoPorId;
         this.pagoConfirmadoPorNombre = otro.pagoConfirmadoPorNombre;
+        this.atendidoPorId = otro.atendidoPorId;
+        this.atendidoPorNombre = otro.atendidoPorNombre;
+        this.encargadoId = otro.encargadoId;
+        this.encargadoNombre = otro.encargadoNombre;
         this.estado = otro.estado;
         this.motivosRevision = otro.motivosRevision != null ? new ArrayList<>(otro.motivosRevision) : new ArrayList<>();
         this.fechaCreacion = otro.fechaCreacion;
@@ -347,6 +359,38 @@ public class Pedido {
 
     public void setPagoConfirmadoPorNombre(String pagoConfirmadoPorNombre) {
         this.pagoConfirmadoPorNombre = pagoConfirmadoPorNombre;
+    }
+
+    public String getAtendidoPorId() {
+        return atendidoPorId;
+    }
+
+    public void setAtendidoPorId(String atendidoPorId) {
+        this.atendidoPorId = atendidoPorId;
+    }
+
+    public String getAtendidoPorNombre() {
+        return atendidoPorNombre;
+    }
+
+    public void setAtendidoPorNombre(String atendidoPorNombre) {
+        this.atendidoPorNombre = atendidoPorNombre;
+    }
+
+    public String getEncargadoId() {
+        return encargadoId;
+    }
+
+    public void setEncargadoId(String encargadoId) {
+        this.encargadoId = encargadoId;
+    }
+
+    public String getEncargadoNombre() {
+        return encargadoNombre;
+    }
+
+    public void setEncargadoNombre(String encargadoNombre) {
+        this.encargadoNombre = encargadoNombre;
     }
 
     public String getEstado() {

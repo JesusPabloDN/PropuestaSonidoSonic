@@ -415,7 +415,8 @@ public class Etapa5BUnitTest {
         long ini = ahoraFijo + 30 * 3600_000L;
         Pedido p = solicitar("Fiesta", "cli-pago", ini);
         pedidoRepo.aprobarPedido(p.getId(), noop());
-        pedidoRepo.confirmarPago(p.getId(), Pedido.METODO_TRANSFERENCIA, "u-socio", "Carlos Socio", noop());
+        pedidoRepo.confirmarPago(p.getId(), Pedido.METODO_TRANSFERENCIA, "u-socio", "Carlos Socio",
+                PruebasEncargado.primero(pedidoRepo, p.getId()), noop());
 
         List<Pedido> delCliente = PedidosClienteUtils.delCliente(pedidoRepo.obtenerTodos(), "cli-pago");
         assertEquals(1, PedidosClienteUtils.activos(delCliente, reloj.ahora()).size());

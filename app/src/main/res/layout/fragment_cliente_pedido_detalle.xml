@@ -112,7 +112,7 @@
                         android:layout_height="wrap_content"
                         android:text="@string/seccion_tu_evento"
                         android:textColor="?attr/colorOnSurface"
-                        android:textAppearance="?attr/textAppearanceTitleSmall" />
+                        android:textAppearance="?attr/textAppearanceTitleLarge" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -134,8 +134,8 @@
                             android:id="@+id/tvFolio"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:textColor="?attr/colorTertiary"
-                            android:textAppearance="?attr/textAppearanceTitleSmall"
+                            android:textColor="?attr/colorPrimary"
+                            android:textAppearance="?attr/textAppearanceLabelLarge"
                             tools:text="#1001" />
 
                     </LinearLayout>
@@ -144,6 +144,10 @@
                         android:id="@+id/tvFechaHorario"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:drawablePadding="6dp"
+                        android:gravity="center_vertical"
+                        app:drawableStartCompat="@drawable/ic_calendar_16"
+                        app:drawableTint="?attr/colorOnSurfaceVariant"
                         android:layout_marginTop="@dimen/spacing_small"
                         android:textColor="?attr/colorOnSurface"
                         android:textAppearance="?attr/textAppearanceBodyMedium"
@@ -153,6 +157,10 @@
                         android:id="@+id/tvDireccion"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:drawablePadding="6dp"
+                        android:gravity="center_vertical"
+                        app:drawableStartCompat="@drawable/ic_place_16"
+                        app:drawableTint="?attr/colorOnSurfaceVariant"
                         android:layout_marginTop="@dimen/spacing_tiny"
                         android:textColor="?attr/colorOnSurfaceVariant"
                         android:textAppearance="?attr/textAppearanceBodyMedium"
@@ -162,6 +170,10 @@
                         android:id="@+id/tvPaquete"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:drawablePadding="6dp"
+                        android:gravity="center_vertical"
+                        app:drawableStartCompat="@drawable/ic_speaker_16"
+                        app:drawableTint="?attr/colorOnSurfaceVariant"
                         android:layout_marginTop="@dimen/spacing_tiny"
                         android:textColor="?attr/colorOnSurfaceVariant"
                         android:textAppearance="?attr/textAppearanceBodyMedium"
@@ -176,6 +188,41 @@
                         android:textAppearance="?attr/textAppearanceBodyMedium"
                         android:visibility="gone"
                         tools:text="Notas: Entrada por el portón trasero"
+                        tools:visibility="visible" />
+
+                    <!-- Quién atendió el pedido y el encargado de la fiesta -->
+                    <com.google.android.material.divider.MaterialDivider
+                        android:id="@+id/dividerPersonalCliente"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:layout_marginBottom="10dp"
+                        android:visibility="gone"
+                        tools:visibility="visible" />
+
+                    <TextView
+                        android:id="@+id/tvEncargadoCliente"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:drawablePadding="6dp"
+                        android:gravity="center_vertical"
+                        android:textAppearance="?attr/textAppearanceBodyMedium"
+                        android:textColor="?attr/colorOnSurface"
+                        android:visibility="gone"
+                        app:drawableStartCompat="@drawable/ic_person_16"
+                        app:drawableTint="?attr/colorOnSurfaceVariant"
+                        tools:text="Encargado de tu fiesta: Carlos Pérez"
+                        tools:visibility="visible" />
+
+                    <TextView
+                        android:id="@+id/tvAtendidoCliente"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:textAppearance="?attr/textAppearanceBodySmall"
+                        android:textColor="?attr/colorOnSurfaceVariant"
+                        android:visibility="gone"
+                        tools:text="Atendió: Ana López"
                         tools:visibility="visible" />
 
                 </LinearLayout>
@@ -199,7 +246,7 @@
                         android:layout_height="wrap_content"
                         android:text="@string/seccion_dinero"
                         android:textColor="?attr/colorOnSurface"
-                        android:textAppearance="?attr/textAppearanceTitleSmall" />
+                        android:textAppearance="?attr/textAppearanceTitleLarge" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -219,8 +266,8 @@
                             android:id="@+id/tvTotal"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:textColor="?attr/colorOnSurface"
-                            android:textAppearance="?attr/textAppearanceTitleMedium"
+                            android:textColor="?attr/colorPrimary"
+                            android:textAppearance="@style/TextAppearance.SonidoSonic.Monto.Grande"
                             tools:text="$3,500.00" />
 
                     </LinearLayout>

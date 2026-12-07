@@ -316,7 +316,8 @@ public class Etapa5AUnitTest {
         assertEquals(Evento.ESTADO_PROGRAMADO, ev.get().getEstado());
 
         AtomicReference<Pedido> pagado = new AtomicReference<>();
-        pedidoRepo.confirmarPago(pNorm.getId(), Pedido.METODO_EFECTIVO, "u-socio", "Carlos Socio", new Callback<Pedido>() {
+        pedidoRepo.confirmarPago(pNorm.getId(), Pedido.METODO_EFECTIVO, "u-socio", "Carlos Socio",
+                PruebasEncargado.primero(pedidoRepo, pNorm.getId()), new Callback<Pedido>() {
             @Override public void onSuccess(Pedido result) { pagado.set(result); }
             @Override public void onError(String error) { fail("Error confirmarPago: " + error); }
         });

@@ -143,7 +143,8 @@ public class ClienteDetalleFragment extends Fragment {
 
         if (cliente != null) {
             tvClienteDetalleNombre.setText(cliente.getNombre());
-            tvClienteDetalleTelefono.setText("Tel: " + ClienteUtils.formatoTelefono(cliente.getTelefono()));
+            // El ícono de teléfono ya indica qué es; sin el prefijo "Tel:"
+            tvClienteDetalleTelefono.setText(ClienteUtils.formatoTelefono(cliente.getTelefono()));
 
             if (cliente.getCorreo() != null && !cliente.getCorreo().trim().isEmpty()) {
                 tvClienteDetalleCorreo.setVisibility(View.VISIBLE);

@@ -15,14 +15,20 @@
         android:layout_marginTop="@dimen/spacing_medium"
         android:layout_marginEnd="@dimen/spacing_medium"
         android:layout_marginBottom="@dimen/spacing_small"
-        android:hint="@string/hint_buscar_cliente"
+        app:boxBackgroundColor="?attr/colorTarjeta"
+        app:boxCornerRadiusBottomEnd="28dp"
+        app:boxCornerRadiusBottomStart="28dp"
+        app:boxCornerRadiusTopEnd="28dp"
+        app:boxCornerRadiusTopStart="28dp"
         app:endIconMode="clear_text"
+        app:hintEnabled="false"
         app:startIconDrawable="@drawable/ic_search">
 
         <com.google.android.material.textfield.TextInputEditText
             android:id="@+id/etBuscarCliente"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:hint="@string/hint_buscar_cliente"
             android:imeOptions="actionSearch"
             android:inputType="text"
             android:maxLines="1" />
@@ -54,9 +60,11 @@
             <ImageView
                 android:layout_width="72dp"
                 android:layout_height="72dp"
+                android:background="@drawable/bg_circulo_tonal"
                 android:contentDescription="@string/empty_clientes"
+                android:padding="20dp"
                 android:src="@drawable/ic_contacts_24"
-                app:tint="?attr/colorOnSurfaceVariant" />
+                app:tint="?attr/colorOnSecondaryContainer" />
 
             <TextView
                 android:id="@+id/tvEmptyClientes"

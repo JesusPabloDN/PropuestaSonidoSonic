@@ -5,9 +5,8 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginStart="@dimen/spacing_medium"
-    android:layout_marginTop="@dimen/spacing_tiny"
     android:layout_marginEnd="@dimen/spacing_medium"
-    android:layout_marginBottom="@dimen/spacing_tiny"
+    android:layout_marginBottom="12dp"
     android:clickable="true"
     android:focusable="true">
 
@@ -17,30 +16,66 @@
         android:orientation="vertical"
         android:padding="@dimen/spacing_medium">
 
+        <!-- Iniciales, nombre, teléfono y saldo pendiente -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
+            <!-- Iniciales en círculo -->
             <TextView
-                android:id="@+id/tvClienteNombre"
+                android:id="@+id/tvIniciales"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="@drawable/bg_avatar_circle"
+                android:gravity="center"
+                android:importantForAccessibility="no"
+                android:textAppearance="?attr/textAppearanceTitleMedium"
+                android:textColor="?attr/colorOnPrimaryContainer"
+                tools:text="MG" />
+
+            <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:layout_marginEnd="@dimen/spacing_small"
                 android:layout_weight="1"
-                android:textColor="?attr/colorOnSurface"
-                android:textAppearance="?attr/textAppearanceTitleMedium"
-                tools:text="Mariana Gómez" />
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/tvClienteNombre"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:textAppearance="?attr/textAppearanceTitleMedium"
+                    android:textColor="?attr/colorOnSurface"
+                    tools:text="Mariana Gómez" />
+
+                <TextView
+                    android:id="@+id/tvClienteTelefono"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:drawablePadding="6dp"
+                    android:gravity="center_vertical"
+                    android:textAppearance="?attr/textAppearanceBodySmall"
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    app:drawableStartCompat="@drawable/ic_phone_16"
+                    app:drawableTint="?attr/colorOnSurfaceVariant"
+                    tools:text="(747) 123-4567" />
+
+            </LinearLayout>
 
             <TextView
                 android:id="@+id/tvClienteSaldoBadge"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/spacing_small"
-                android:paddingStart="@dimen/spacing_small"
-                android:paddingTop="2dp"
-                android:paddingEnd="@dimen/spacing_small"
-                android:paddingBottom="2dp"
+                android:paddingStart="10dp"
+                android:paddingTop="3dp"
+                android:paddingEnd="10dp"
+                android:paddingBottom="3dp"
                 android:textAppearance="?attr/textAppearanceLabelMedium"
                 android:visibility="gone"
                 tools:text="Saldo $2,450.00"
@@ -48,22 +83,18 @@
 
         </LinearLayout>
 
-        <TextView
-            android:id="@+id/tvClienteTelefono"
+        <com.google.android.material.divider.MaterialDivider
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            android:textColor="?attr/colorOnSurfaceVariant"
-            android:textAppearance="?attr/textAppearanceBodyMedium"
-            tools:text="(747) 123-4567" />
+            android:layout_marginTop="12dp"
+            android:layout_marginBottom="10dp" />
 
         <TextView
             android:id="@+id/tvClientePedidosPagado"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/spacing_tiny"
-            android:textColor="?attr/colorOnSurface"
             android:textAppearance="?attr/textAppearanceBodyMedium"
+            android:textColor="?attr/colorOnSurface"
             tools:text="2 pedidos · Pagado $4,500.00" />
 
     </LinearLayout>

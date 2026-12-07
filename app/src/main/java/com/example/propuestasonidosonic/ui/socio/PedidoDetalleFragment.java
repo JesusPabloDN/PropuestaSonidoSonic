@@ -20,11 +20,15 @@ import com.example.propuestasonidosonic.ui.comun.SelectorHorarioHelper;
 import com.example.propuestasonidosonic.SonidoSonicApp;
 import com.example.propuestasonidosonic.data.Callback;
 import com.example.propuestasonidosonic.data.EquipoRepository;
+import com.example.propuestasonidosonic.data.PaqueteRepository;
 import com.example.propuestasonidosonic.data.PedidoRepository;
 import com.example.propuestasonidosonic.data.SessionManager;
 import com.example.propuestasonidosonic.data.UsuarioRepository;
 import com.example.propuestasonidosonic.domain.ClienteUtils;
+import com.example.propuestasonidosonic.domain.EncargadoUtils;
 import com.example.propuestasonidosonic.domain.EstadosPedido;
+import com.example.propuestasonidosonic.domain.TicketPago;
+import com.example.propuestasonidosonic.model.Paquete;
 import com.example.propuestasonidosonic.model.ComponentePaquete;
 import com.example.propuestasonidosonic.model.Equipo;
 import com.example.propuestasonidosonic.model.Pedido;
@@ -48,6 +52,8 @@ import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 import android.widget.Button;
+import android.widget.RadioGroup;
+import com.google.android.material.radiobutton.MaterialRadioButton;
 
 import java.io.File;
 import java.util.ArrayList;
@@ -102,6 +108,10 @@ public class PedidoDetalleFragment extends Fragment {
     private TextView tvHorarioDesmontaje;
 
     private TextView tvPersonalAsignado;
+    private TextView tvAtendidoPor;
+    private TextView tvEncargado;
+    private TextView tvAvisoEncargado;
+    private MaterialButton btnElegirEncargado;
 
     private MaterialCardView cardEquipoAsignado;
     private TextView tvAvisoAsignacionIncompleta;
@@ -111,8 +121,12 @@ public class PedidoDetalleFragment extends Fragment {
     private TextView tvEstadoPago;
     private TextView tvDetallePago;
     private MaterialButton btnVerTicket;
+    private View tvTituloTicketPago;
     private View layoutBotonesTicket;
     private MaterialButton btnImprimirTicket;
+    private MaterialButton btnImprimirDetalle;
+    private MaterialButton btnVerDetalle;
+    private PaqueteRepository paqueteRepository;
     private View progresoImpresionPedido;
     private TextView tvEstadoImpresionPedido;
     private boolean imprimiendo;
@@ -144,6 +158,7 @@ public class PedidoDetalleFragment extends Fragment {
         equipoRepository = SonidoSonicApp.getApp(requireContext()).getAppContainer().getEquipoRepository();
         sessionManager = SonidoSonicApp.getApp(requireContext()).getAppContainer().getSessionManager();
         eventoRepository = SonidoSonicApp.getApp(requireContext()).getAppContainer().getEventoRepository();
+        paqueteRepository = SonidoSonicApp.getApp(requireContext()).getAppContainer().getPaqueteRepository();
 
         if (getArguments() != null) {
             pedidoId = getArguments().getString("pedidoId");
@@ -181,6 +196,10 @@ public class PedidoDetalleFragment extends Fragment {
         tvHorarioDesmontaje = view.findViewById(R.id.tvHorarioDesmontaje);
 
         tvPersonalAsignado = view.findViewById(R.id.tvPersonalAsignado);
+        tvAtendidoPor = view.findViewById(R.id.tvAtendidoPor);
+        tvEncargado = view.findViewById(R.id.tvEncargado);
+        tvAvisoEncargado = view.findViewById(R.id.tvAvisoEncargado);
+        btnElegirEncargado = view.findViewById(R.id.btnElegirEncargado);
 
         cardEquipoAsignado = view.findViewById(R.id.cardEquipoAsignado);
         tvAvisoAsignacionIncompleta = view.findViewById(R.id.tvAvisoAsignacionIncompleta);
@@ -195,6 +214,9 @@ public class PedidoDetalleFragment extends Fragment {
         btnVerTicket = view.findViewById(R.id.btnVerTicket);
         layoutBotonesTicket = view.findViewById(R.id.layoutBotonesTicket);
         btnImprimirTicket = view.findViewById(R.id.btnImprimirTicket);
+        tvTituloTicketPago = view.findViewById(R.id.tvTituloTicketPago);
+        btnImprimirDetalle = view.findViewById(R.id.btnImprimirDetalle);
+        btnVerDetalle = view.findViewById(R.id.btnVerDetalle);
         progresoImpresionPedido = view.findViewById(R.id.progresoImpresionPedido);
         tvEstadoImpresionPedido = view.findViewById(R.id.tvEstadoImpresionPedido);
 
@@ -330,19 +352,23 @@ public class PedidoDetalleFragment extends Fragment {
         tvHorarioDesmontaje.setText(getString(R.string.label_resumen_desmontaje,
                 FormatUtils.rangoHorario(pedido.getFinMillis(), bloqFin).split("–")[1]));
 
-        // 5. Personal Asignado
+        // 5. Personal Asignado (el encargado de la fiesta va marcado)
         StringBuilder sbOp = new StringBuilder();
         if (pedido.getOperadorIds() != null && !pedido.getOperadorIds().isEmpty()) {
             for (String opId : pedido.getOperadorIds()) {
                 Usuario u = usuarioRepository.getUsuarioPorId(opId);
                 if (u != null) {
-                    if (sbOp.length() > 0) sbOp.append(", ");
-                    String rolLabel = Usuario.ROL_SOCIO.equals(u.getRol()) ? "Socio" : "Asistente";
-                    sbOp.append(u.getNombre()).append(" (").append(rolLabel).append(")");
+                    if (sbOp.length() > 0) sbOp.append("\n");
+                    String rolLabel = getString(Usuario.ROL_SOCIO.equals(u.getRol())
+                            ? R.string.rol_socio : R.string.rol_asistente_etiqueta);
+                    boolean esEncargado = opId.equals(pedido.getEncargadoId());
+                    sbOp.append(getString(esEncargado ? R.string.operador_encargado : R.string.operador_con_rol,
+                            u.getNombre(), rolLabel));
                 }
             }
         }
-        tvPersonalAsignado.setText(sbOp.length() > 0 ? sbOp.toString() : "Ninguno asignado");
+        tvPersonalAsignado.setText(sbOp.length() > 0 ? sbOp.toString() : getString(R.string.personal_ninguno));
+        mostrarAtendidoYEncargado(pedido);
 
         // 5b. Equipo Asignado
         boolean tieneEvento = pedido.getEventoId() != null
@@ -455,6 +481,12 @@ public class PedidoDetalleFragment extends Fragment {
 
         // 6. Dinero: lo que el cliente debe pagar y si un socio ya confirmó el pago
         tvTotal.setText(getString(R.string.label_monto_a_pagar, FormatUtils.formatoMoneda(pedido.getTotal())));
+
+        // Detalle del paquete: se puede imprimir o compartir en cualquier estado, antes de pagar
+        btnImprimirDetalle.setEnabled(!imprimiendo);
+        btnImprimirDetalle.setOnClickListener(v -> imprimirDetalle(pedidoRepository.getPedidoPorId(pedidoId)));
+        btnVerDetalle.setOnClickListener(v -> compartirDetalle(pedidoRepository.getPedidoPorId(pedidoId)));
+
         if (pedido.isPagoConfirmado()) {
             tvEstadoPago.setText(R.string.estado_pago_recibido);
             tvEstadoPago.setTextColor(BadgeUtils.colorAtributo(ctx, R.attr.colorEstadoDisponible));
@@ -465,11 +497,13 @@ public class PedidoDetalleFragment extends Fragment {
                     FormatUtils.fechaHoraCorta(pedido.getFechaPagoMillis()),
                     quien));
             tvDetallePago.setVisibility(View.VISIBLE);
+            tvTituloTicketPago.setVisibility(View.VISIBLE);
             layoutBotonesTicket.setVisibility(View.VISIBLE);
             btnVerTicket.setOnClickListener(v -> compartirTicket(pedidoRepository.getPedidoPorId(pedidoId)));
             btnImprimirTicket.setEnabled(!imprimiendo);
             btnImprimirTicket.setOnClickListener(v -> imprimirTicket(pedidoRepository.getPedidoPorId(pedidoId)));
         } else {
+            tvTituloTicketPago.setVisibility(View.GONE);
             layoutBotonesTicket.setVisibility(View.GONE);
             if (EstadosPedido.esAceptado(pedido.getEstado())) {
                 tvEstadoPago.setText(R.string.estado_pago_pendiente);
@@ -521,7 +555,10 @@ public class PedidoDetalleFragment extends Fragment {
                 .setMessage(R.string.dialog_aprobar_pedido_mensaje)
                 .setNegativeButton(R.string.dialog_cancelar, null)
                 .setPositiveButton(R.string.btn_aprobar, (dialog, which) -> {
-                    pedidoRepository.aprobarPedido(pedido.getId(), new Callback<Pedido>() {
+                    Usuario socio = sessionManager != null ? sessionManager.getUsuarioActual() : null;
+                    pedidoRepository.aprobarPedido(pedido.getId(),
+                            socio != null ? socio.getId() : null,
+                            socio != null ? socio.getNombre() : null, new Callback<Pedido>() {
                         @Override
                         public void onSuccess(Pedido result) {
                             if (!isAdded()) return;
@@ -621,6 +658,30 @@ public class PedidoDetalleFragment extends Fragment {
             if (isChecked) tvError.setVisibility(View.GONE);
         });
 
+        // Encargado de la fiesta: se pide mientras la fiesta no haya terminado
+        View layoutEncargado = dialogView.findViewById(R.id.layoutEncargadoPago);
+        RadioGroup rgEncargado = dialogView.findViewById(R.id.rgEncargado);
+        TextView tvSinEncargados = dialogView.findViewById(R.id.tvSinEncargados);
+        List<Usuario> candidatos = pedido.getFinMillis() > System.currentTimeMillis()
+                ? pedidoRepository.candidatosEncargado(pedido.getId())
+                : new ArrayList<Usuario>();
+        boolean pedirEncargado = pedido.getFinMillis() > System.currentTimeMillis();
+        layoutEncargado.setVisibility(pedirEncargado ? View.VISIBLE : View.GONE);
+        tvSinEncargados.setVisibility(pedirEncargado && candidatos.isEmpty() ? View.VISIBLE : View.GONE);
+        for (int i = 0; i < candidatos.size(); i++) {
+            Usuario c = candidatos.get(i);
+            MaterialRadioButton rb = new MaterialRadioButton(requireContext());
+            rb.setId(View.generateViewId());
+            rb.setTag(c.getId());
+            rb.setText(textoOperador(c));
+            rgEncargado.addView(rb);
+            // Se conserva el encargado elegido antes; si solo hay uno, queda elegido
+            if (c.getId().equals(pedido.getEncargadoId()) || (candidatos.size() == 1 && pedido.getEncargadoId() == null)) {
+                rb.setChecked(true);
+            }
+        }
+        rgEncargado.setOnCheckedChangeListener((group, checkedId) -> tvError.setVisibility(View.GONE));
+
         AlertDialog dialog = new MaterialAlertDialogBuilder(requireContext())
                 .setTitle(R.string.dialog_confirmar_pago_titulo)
                 .setView(dialogView)
@@ -636,6 +697,17 @@ public class PedidoDetalleFragment extends Fragment {
             } else if (checkedId == R.id.btnMetodoTransferencia) {
                 metodo = Pedido.METODO_TRANSFERENCIA;
             } else {
+                tvError.setText(R.string.err_metodo_pago);
+                tvError.setVisibility(View.VISIBLE);
+                return;
+            }
+
+            String encargadoId = null;
+            View marcado = rgEncargado.findViewById(rgEncargado.getCheckedRadioButtonId());
+            if (marcado != null && marcado.getTag() != null) {
+                encargadoId = marcado.getTag().toString();
+            } else if (!candidatos.isEmpty()) {
+                tvError.setText(R.string.err_elegir_encargado);
                 tvError.setVisibility(View.VISIBLE);
                 return;
             }
@@ -644,7 +716,7 @@ public class PedidoDetalleFragment extends Fragment {
             String socioId = socio != null ? socio.getId() : null;
             String socioNombre = socio != null ? socio.getNombre() : null;
 
-            pedidoRepository.confirmarPago(pedido.getId(), metodo, socioId, socioNombre, new Callback<Pedido>() {
+            pedidoRepository.confirmarPago(pedido.getId(), metodo, socioId, socioNombre, encargadoId, new Callback<Pedido>() {
                 @Override
                 public void onSuccess(Pedido result) {
                     if (!isAdded()) return;
@@ -675,9 +747,107 @@ public class PedidoDetalleFragment extends Fragment {
         dialog.show();
     }
 
+    /** "Atendió" (socio que registró o aprobó) y el agente encargado de la fiesta, con su botón. */
+    private void mostrarAtendidoYEncargado(Pedido pedido) {
+        String atendio = pedido.getAtendidoPorNombre();
+        if (atendio != null && !atendio.trim().isEmpty()) {
+            tvAtendidoPor.setText(getString(R.string.label_atendido_por, atendio.trim()));
+            tvAtendidoPor.setVisibility(View.VISIBLE);
+        } else {
+            tvAtendidoPor.setVisibility(View.GONE);
+        }
+
+        boolean tiene = EncargadoUtils.tieneEncargado(pedido);
+        tvEncargado.setText(tiene && pedido.getEncargadoNombre() != null
+                ? pedido.getEncargadoNombre() : getString(R.string.encargado_sin_elegir));
+        tvEncargado.setTextColor(MaterialColors.getColor(tvEncargado, tiene
+                ? com.google.android.material.R.attr.colorOnSurface
+                : com.google.android.material.R.attr.colorOnSurfaceVariant));
+
+        boolean puedeElegir = EncargadoUtils.puedeElegir(pedido) && pedido.getFinMillis() > System.currentTimeMillis();
+        btnElegirEncargado.setVisibility(puedeElegir ? View.VISIBLE : View.GONE);
+        btnElegirEncargado.setText(tiene ? R.string.btn_cambiar_encargado : R.string.btn_elegir_encargado);
+        btnElegirEncargado.setOnClickListener(v -> mostrarDialogoEncargado(pedidoRepository.getPedidoPorId(pedidoId)));
+
+        if (EncargadoUtils.faltaEncargado(pedido, System.currentTimeMillis())) {
+            boolean hayCandidatos = !pedidoRepository.candidatosEncargado(pedido.getId()).isEmpty();
+            tvAvisoEncargado.setText(hayCandidatos ? R.string.aviso_falta_encargado : R.string.aviso_sin_encargados);
+            tvAvisoEncargado.setVisibility(View.VISIBLE);
+        } else {
+            tvAvisoEncargado.setVisibility(View.GONE);
+        }
+    }
+
+    /** Elegir o cambiar al encargado antes de confirmar el pago (o si la fiesta se acerca sin pago). */
+    private void mostrarDialogoEncargado(Pedido pedido) {
+        if (!isAdded() || pedido == null) return;
+        List<Usuario> candidatos = pedidoRepository.candidatosEncargado(pedido.getId());
+        if (candidatos.isEmpty()) {
+            Snackbar.make(requireView(), R.string.aviso_sin_encargados, Snackbar.LENGTH_LONG).show();
+            return;
+        }
+        String[] opciones = new String[candidatos.size()];
+        int marcado = -1;
+        for (int i = 0; i < candidatos.size(); i++) {
+            opciones[i] = textoOperador(candidatos.get(i));
+            if (candidatos.get(i).getId().equals(pedido.getEncargadoId())) marcado = i;
+        }
+        final int[] elegido = {marcado};
+        new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.dialog_elegir_encargado_titulo)
+                .setSingleChoiceItems(opciones, marcado, (d, which) -> elegido[0] = which)
+                .setNegativeButton(R.string.dialog_cancelar, null)
+                .setPositiveButton(R.string.btn_guardar, (d, w) -> {
+                    if (elegido[0] < 0) return;
+                    Usuario u = candidatos.get(elegido[0]);
+                    pedidoRepository.asignarEncargado(pedido.getId(), u.getId(), new Callback<Pedido>() {
+                        @Override
+                        public void onSuccess(Pedido result) {
+                            if (!isAdded()) return;
+                            cargarPedido();
+                            Snackbar.make(requireView(), getString(R.string.msg_encargado_asignado,
+                                    result.getEncargadoNombre()), Snackbar.LENGTH_SHORT).show();
+                        }
+
+                        @Override
+                        public void onError(String error) {
+                            if (!isAdded()) return;
+                            Snackbar.make(requireView(), error, Snackbar.LENGTH_LONG).show();
+                        }
+                    });
+                })
+                .show();
+    }
+
+    private String textoOperador(Usuario u) {
+        String rol = getString(Usuario.ROL_SOCIO.equals(u.getRol()) ? R.string.rol_socio : R.string.rol_asistente_etiqueta);
+        return getString(R.string.operador_con_rol, u.getNombre(), rol);
+    }
+
     /** Imprime el ticket del pago en la impresora térmica guardada en este teléfono. */
     private void imprimirTicket(Pedido pedido) {
-        if (!isAdded() || pedido == null || imprimiendo) return;
+        if (pedido == null) return;
+        imprimirLineas(TicketPago.construir(pedido));
+    }
+
+    /** Imprime el detalle del paquete (equipo, horario y precios) para entregarlo antes de pagar. */
+    private void imprimirDetalle(Pedido pedido) {
+        if (pedido == null) return;
+        imprimirLineas(TicketPago.construirDetalle(pedido, paqueteDe(pedido), System.currentTimeMillis()));
+    }
+
+    /** Paquete actual del pedido, para desglosar precio base y horas extra (puede ser null). */
+    private Paquete paqueteDe(Pedido pedido) {
+        if (paqueteRepository == null || pedido == null || pedido.getPaqueteId() == null) return null;
+        try {
+            return paqueteRepository.getPaquetePorId(pedido.getPaqueteId());
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private void imprimirLineas(List<TicketPago.Linea> lineas) {
+        if (!isAdded() || imprimiendo || lineas == null || lineas.isEmpty()) return;
         PreferenciasImpresora preferencias = new PreferenciasImpresora(requireContext());
         if (!preferencias.hayImpresora()) {
             new MaterialAlertDialogBuilder(requireContext())
@@ -689,46 +859,74 @@ public class PedidoDetalleFragment extends Fragment {
                     .show();
             return;
         }
-        requisitos.conRequisitos(() -> enviarAImpresora(pedido, preferencias.getDireccion()));
+        requisitos.conRequisitos(() -> enviarAImpresora(lineas, preferencias.getDireccion()));
     }
 
-    private void enviarAImpresora(Pedido pedido, String direccion) {
+    private void enviarAImpresora(List<TicketPago.Linea> lineas, String direccion) {
         if (!isAdded() || imprimiendo) return;
-        Bitmap ticket = TicketRender.generarBitmap(requireContext(), pedido);
-        if (ticket.getHeight() > TicketRender.ALTO_MAXIMO_PUNTOS) {
-            mostrarEstadoImpresion(getString(R.string.impresora_ticket_muy_largo), true);
-            return;
-        }
+        // Si el ticket pasa de 150 mm (paquetes con mucho equipo) se imprime en varias tiras
+        List<Bitmap> partes = TicketRender.generarPartes(requireContext(), lineas);
+        if (partes.isEmpty()) return;
         imprimiendo = true;
-        btnImprimirTicket.setEnabled(false);
+        habilitarBotonesImpresion(false);
         progresoImpresionPedido.setVisibility(View.VISIBLE);
         mostrarEstadoImpresion(getString(R.string.impresora_preparando), false);
+        imprimirParte(partes, 0, direccion);
+    }
 
-        ImpresoraBle.imprimir(requireContext(), direccion, ticket, new ImpresoraBle.Listener() {
+    private void imprimirParte(List<Bitmap> partes, int indice, String direccion) {
+        final int total = partes.size();
+        ImpresoraBle.imprimir(requireContext(), direccion, partes.get(indice), new ImpresoraBle.Listener() {
             @Override
             public void onProgreso(String mensaje) {
-                if (isAdded() && getView() != null) mostrarEstadoImpresion(mensaje, false);
+                if (isAdded() && getView() != null) mostrarEstadoImpresion(conParte(mensaje), false);
             }
 
             @Override
             public void onTerminado(boolean confirmado) {
+                if (!isAdded() || getView() == null) {
+                    imprimiendo = false;
+                    return;
+                }
+                if (indice + 1 < total) {
+                    // Pausa breve para que la impresora termine de avanzar el papel antes de la siguiente tira
+                    getView().postDelayed(() -> {
+                        if (isAdded() && getView() != null) {
+                            imprimirParte(partes, indice + 1, direccion);
+                        } else {
+                            imprimiendo = false;
+                        }
+                    }, 1500);
+                    return;
+                }
                 imprimiendo = false;
-                if (!isAdded() || getView() == null) return;
-                terminarImpresion(getString(confirmado ? R.string.impresora_listo : R.string.impresora_enviado_sin_confirmar), false);
+                String mensaje = total > 1
+                        ? getString(R.string.impresora_partes_listo, total)
+                        : getString(confirmado ? R.string.impresora_listo : R.string.impresora_enviado_sin_confirmar);
+                terminarImpresion(mensaje, false);
             }
 
             @Override
             public void onError(String mensaje) {
                 imprimiendo = false;
                 if (!isAdded() || getView() == null) return;
-                terminarImpresion(mensaje, true);
+                terminarImpresion(conParte(mensaje), true);
+            }
+
+            private String conParte(String mensaje) {
+                return total > 1 ? getString(R.string.impresora_parte, indice + 1, total, mensaje) : mensaje;
             }
         });
     }
 
+    private void habilitarBotonesImpresion(boolean habilitar) {
+        btnImprimirTicket.setEnabled(habilitar);
+        btnImprimirDetalle.setEnabled(habilitar);
+    }
+
     private void terminarImpresion(String mensaje, boolean error) {
         progresoImpresionPedido.setVisibility(View.GONE);
-        btnImprimirTicket.setEnabled(true);
+        habilitarBotonesImpresion(true);
         mostrarEstadoImpresion(mensaje, error);
     }
 
@@ -745,6 +943,17 @@ public class PedidoDetalleFragment extends Fragment {
         try {
             File pdf = TicketPdf.generar(requireContext(), pedido);
             CompartirRecibo.compartir(requireContext(), pdf, getString(R.string.titulo_compartir_ticket));
+        } catch (Exception e) {
+            Snackbar.make(requireView(), R.string.err_generar_recibo, Snackbar.LENGTH_SHORT).show();
+        }
+    }
+
+    /** PDF del detalle del paquete, para mandarlo por WhatsApp o imprimirlo desde otra app. */
+    private void compartirDetalle(Pedido pedido) {
+        if (!isAdded() || pedido == null) return;
+        try {
+            File pdf = TicketPdf.generarDetalle(requireContext(), pedido, paqueteDe(pedido));
+            CompartirRecibo.compartir(requireContext(), pdf, getString(R.string.titulo_compartir_detalle));
         } catch (Exception e) {
             Snackbar.make(requireView(), R.string.err_generar_recibo, Snackbar.LENGTH_SHORT).show();
         }

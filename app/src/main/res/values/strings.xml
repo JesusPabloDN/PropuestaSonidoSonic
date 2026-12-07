@@ -769,4 +769,55 @@
     <string name="btn_copiar">Copiar</string>
     <string name="btn_cerrar">Cerrar</string>
     <string name="snackbar_contrasena_copiada">Contraseña copiada</string>
+    <string name="desc_tema_activar_oscuro">Modo oscuro, apagado. Toca para activarlo</string>
+    <string name="desc_tema_desactivar_oscuro">Modo oscuro, encendido. Toca para desactivarlo</string>
+    <string name="ayuda_preguntas_frecuentes">Preguntas frecuentes</string>
+
+    <!-- Ticket de detalle del paquete (antes de pagar) -->
+    <string name="titulo_ticket_pago">Ticket de pago</string>
+    <string name="titulo_ticket_detalle">Detalle del paquete</string>
+    <string name="ayuda_ticket_detalle">Para que el cliente revise el equipo, el horario y el precio antes de pagar.</string>
+    <string name="btn_ver_detalle">Ver detalle</string>
+    <string name="titulo_compartir_detalle">Compartir o imprimir el detalle del paquete</string>
+    <string name="impresora_parte">Parte %1$d de %2$d: %3$s</string>
+    <string name="impresora_partes_listo">Ticket impreso en %1$d partes.</string>
+
+    <!-- Quién atendió el pedido y agente encargado de la fiesta -->
+    <string name="label_atendido_por">Atendió: %1$s</string>
+    <string name="label_encargado_fiesta">Encargado de la fiesta</string>
+    <string name="ayuda_encargado_fiesta">Uno de los operadores asignados que está disponible ese día.</string>
+    <string name="encargado_sin_elegir">Sin elegir</string>
+    <string name="btn_elegir_encargado">Elegir</string>
+    <string name="btn_cambiar_encargado">Cambiar</string>
+    <string name="dialog_elegir_encargado_titulo">Encargado de la fiesta</string>
+    <string name="aviso_falta_encargado">Elige al encargado antes de la fiesta.</string>
+    <string name="aviso_sin_encargados">Ninguno de los operadores asignados está disponible ese día. Revisa la disponibilidad del personal.</string>
+    <string name="err_elegir_encargado">Elige al agente encargado de la fiesta</string>
+    <string name="msg_encargado_asignado">Encargado: %1$s</string>
+    <string name="operador_con_rol">%1$s (%2$s)</string>
+    <string name="operador_encargado">%1$s (%2$s) · Encargado</string>
+    <string name="rol_asistente_etiqueta">Asistente</string>
+    <string name="personal_ninguno">Ninguno asignado</string>
+
+    <!-- Cliente y Asistente con el estilo del socio -->
+    <string name="hint_buscar_evento">Buscar evento, cliente o lugar…</string>
+    <string name="hint_buscar_mis_pedidos">Buscar por folio, evento o paquete…</string>
+    <string name="subtitulo_catalogo">Elige el paquete ideal para tu evento</string>
+    <string name="paquete_horas_incluidas">%1$d h incluidas</string>
+    <string name="empty_asistente_detalle">Cuando un socio te asigne a una fiesta aparecerá aquí. Marca tus días disponibles en Disponibilidad.</string>
+    <string name="empty_eventos_sin_resultados">Ningún evento coincide con la búsqueda</string>
+    <string name="ayuda_disponibilidad_asistente">Toca un día para marcarlo o desmarcarlo. Solo se te asignan fiestas en los días que marques.</string>
+    <string name="encargado_formato">Encargado: %1$s</string>
+    <string name="encargado_cliente_formato">Encargado de tu fiesta: %1$s</string>
+    <string name="badge_eres_encargado">Encargado</string>
+    <string name="aviso_eres_encargado">Eres el encargado de esta fiesta.</string>
+    <string name="label_equipo_trabajo">Equipo de trabajo</string>
+    <plurals name="resumen_asistente">
+        <item quantity="one">Tienes %1$d evento próximo</item>
+        <item quantity="other">Tienes %1$d eventos próximos</item>
+    </plurals>
+    <plurals name="resumen_asistente_encargado">
+        <item quantity="one">Tienes %1$d evento próximo · encargado de %2$d</item>
+        <item quantity="other">Tienes %1$d eventos próximos · encargado de %2$d</item>
+    </plurals>
 </resources>

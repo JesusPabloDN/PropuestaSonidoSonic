@@ -3,10 +3,12 @@ package com.example.propuestasonidosonic.ui.asistente;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.text.Editable;
+import android.text.TextWatcher;
+import android.widget.EditText;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -29,7 +31,8 @@ import com.example.propuestasonidosonic.model.Evento;
 import com.example.propuestasonidosonic.model.Pedido;
 import com.example.propuestasonidosonic.model.Usuario;
 import com.example.propuestasonidosonic.util.Reloj;
-import com.google.android.material.button.MaterialButtonToggleGroup;
+import com.example.propuestasonidosonic.domain.FiltrosBusqueda;
+import com.google.android.material.tabs.TabLayout;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -39,10 +42,12 @@ import java.util.Map;
 public class AsistenteHomeFragment extends Fragment {
 
     private static final String KEY_TAB_SELECCIONADA = "key_tab_seleccionada";
+    private static final String KEY_BUSQUEDA = "key_busqueda";
     private static final int TAB_PROXIMOS = 0;
     private static final int TAB_PASADOS = 1;
 
     private int tabSeleccionada = TAB_PROXIMOS;
+    private String busqueda = "";
 
     private PedidoRepository pedidoRepository;
     private EventoRepository eventoRepository;
@@ -50,10 +55,13 @@ public class AsistenteHomeFragment extends Fragment {
     private Reloj reloj;
 
     private TextView tvSaludoAsistente;
-    private MaterialButtonToggleGroup btnGroupAsistenteEventos;
+    private TextView tvResumenAsistente;
+    private TabLayout tabsEventosAsistente;
+    private EditText etBuscarEvento;
     private RecyclerView rvEventosAsistente;
-    private LinearLayout layoutEmptyAsistente;
+    private View layoutEmptyAsistente;
     private TextView tvEmptyMensaje;
+    private TextView tvEmptyDetalle;
 
     private EventoAsistenteAdapter adapter;
 
@@ -80,6 +88,7 @@ public class AsistenteHomeFragment extends Fragment {
 
         if (savedInstanceState != null) {
             tabSeleccionada = savedInstanceState.getInt(KEY_TAB_SELECCIONADA, TAB_PROXIMOS);
+            busqueda = savedInstanceState.getString(KEY_BUSQUEDA, "");
         }
     }
 
@@ -94,10 +103,13 @@ public class AsistenteHomeFragment extends Fragment {
         super.onViewCreated(view, savedInstanceState);
 
         tvSaludoAsistente = view.findViewById(R.id.tvSaludoAsistente);
-        btnGroupAsistenteEventos = view.findViewById(R.id.btnGroupAsistenteEventos);
+        tvResumenAsistente = view.findViewById(R.id.tvResumenAsistente);
+        tabsEventosAsistente = view.findViewById(R.id.tabsEventosAsistente);
+        etBuscarEvento = view.findViewById(R.id.etBuscarEvento);
         rvEventosAsistente = view.findViewById(R.id.rvEventosAsistente);
         layoutEmptyAsistente = view.findViewById(R.id.layoutEmptyAsistente);
         tvEmptyMensaje = view.findViewById(R.id.tvEmptyMensaje);
+        tvEmptyDetalle = view.findViewById(R.id.tvEmptyDetalle);
 
         Usuario usuario = sessionManager.getUsuarioActual();
         String nombre = (usuario != null && usuario.getNombre() != null) ? usuario.getNombre() : "";
@@ -113,21 +125,39 @@ public class AsistenteHomeFragment extends Fragment {
         rvEventosAsistente.setLayoutManager(new LinearLayoutManager(requireContext()));
         rvEventosAsistente.setAdapter(adapter);
 
-        if (tabSeleccionada == TAB_PROXIMOS) {
-            btnGroupAsistenteEventos.check(R.id.btnProximos);
-        } else {
-            btnGroupAsistenteEventos.check(R.id.btnPasados);
-        }
-
-        btnGroupAsistenteEventos.addOnButtonCheckedListener((group, checkedId, isChecked) -> {
-            if (isChecked) {
-                if (checkedId == R.id.btnProximos) {
-                    tabSeleccionada = TAB_PROXIMOS;
-                } else if (checkedId == R.id.btnPasados) {
-                    tabSeleccionada = TAB_PASADOS;
-                }
+        // Selector segmentado igual al de Pedidos del socio
+        tabsEventosAsistente.removeAllTabs();
+        tabsEventosAsistente.addTab(tabsEventosAsistente.newTab().setText(R.string.tab_proximos));
+        tabsEventosAsistente.addTab(tabsEventosAsistente.newTab().setText(R.string.tab_pasados));
+        TabLayout.Tab tab = tabsEventosAsistente.getTabAt(tabSeleccionada);
+        if (tab != null) tab.select();
+        tabsEventosAsistente.addOnTabSelectedListener(new TabLayout.OnTabSelectedListener() {
+            @Override
+            public void onTabSelected(TabLayout.Tab t) {
+                tabSeleccionada = t.getPosition() == 1 ? TAB_PASADOS : TAB_PROXIMOS;
                 actualizarLista();
             }
+
+            @Override
+            public void onTabUnselected(TabLayout.Tab t) {}
+
+            @Override
+            public void onTabReselected(TabLayout.Tab t) {}
+        });
+
+        etBuscarEvento.setText(busqueda);
+        etBuscarEvento.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                busqueda = s != null ? s.toString() : "";
+                actualizarLista();
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {}
         });
 
         sessionManager.getUsuarioActualLiveData().observe(getViewLifecycleOwner(), u -> {
@@ -172,12 +202,30 @@ public class AsistenteHomeFragment extends Fragment {
             listaMostrar = AsistenteUtils.proximos(misPedidos, ahora);
         }
 
-        adapter.setDatos(listaMostrar, eventosCache, ahora, esPasados);
+        // Resumen bajo el saludo: próximos y de cuántos es encargado
+        List<Pedido> proximos = AsistenteUtils.proximos(misPedidos, ahora);
+        int comoEncargado = 0;
+        for (Pedido p : proximos) {
+            if (asistenteId != null && asistenteId.equals(p.getEncargadoId())) comoEncargado++;
+        }
+        tvResumenAsistente.setText(comoEncargado > 0
+                ? getResources().getQuantityString(R.plurals.resumen_asistente_encargado, proximos.size(), proximos.size(), comoEncargado)
+                : getResources().getQuantityString(R.plurals.resumen_asistente, proximos.size(), proximos.size()));
+
+        boolean hayBusqueda = !busqueda.trim().isEmpty();
+        listaMostrar = FiltrosBusqueda.filtrarEventos(listaMostrar, busqueda);
+        adapter.setDatos(listaMostrar, eventosCache, ahora, esPasados, asistenteId);
 
         if (listaMostrar.isEmpty()) {
             rvEventosAsistente.setVisibility(View.GONE);
             layoutEmptyAsistente.setVisibility(View.VISIBLE);
-            tvEmptyMensaje.setText(esPasados ? R.string.empty_asistente_pasados : R.string.empty_asistente_proximos);
+            if (hayBusqueda) {
+                tvEmptyMensaje.setText(R.string.empty_eventos_sin_resultados);
+                tvEmptyDetalle.setVisibility(View.GONE);
+            } else {
+                tvEmptyMensaje.setText(esPasados ? R.string.empty_asistente_pasados : R.string.empty_asistente_proximos);
+                tvEmptyDetalle.setVisibility(esPasados ? View.GONE : View.VISIBLE);
+            }
         } else {
             rvEventosAsistente.setVisibility(View.VISIBLE);
             layoutEmptyAsistente.setVisibility(View.GONE);
@@ -208,5 +256,6 @@ public class AsistenteHomeFragment extends Fragment {
     public void onSaveInstanceState(@NonNull Bundle outState) {
         super.onSaveInstanceState(outState);
         outState.putInt(KEY_TAB_SELECCIONADA, tabSeleccionada);
+        outState.putString(KEY_BUSQUEDA, busqueda);
     }
 }

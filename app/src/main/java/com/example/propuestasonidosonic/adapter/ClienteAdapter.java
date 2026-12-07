@@ -11,6 +11,7 @@ import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.propuestasonidosonic.R;
+import com.example.propuestasonidosonic.domain.PerfilUtils;
 import com.example.propuestasonidosonic.domain.ClienteUtils;
 import com.example.propuestasonidosonic.util.BadgeUtils;
 import com.example.propuestasonidosonic.util.FormatUtils;
@@ -63,9 +64,11 @@ public class ClienteAdapter extends RecyclerView.Adapter<ClienteAdapter.ClienteV
         private final TextView tvClienteTelefono;
         private final TextView tvClientePedidosPagado;
         private final TextView tvClienteSaldoBadge;
+        private final TextView tvIniciales;
 
         public ClienteViewHolder(@NonNull View itemView) {
             super(itemView);
+            tvIniciales = itemView.findViewById(R.id.tvIniciales);
             tvClienteNombre = itemView.findViewById(R.id.tvClienteNombre);
             tvClienteTelefono = itemView.findViewById(R.id.tvClienteTelefono);
             tvClientePedidosPagado = itemView.findViewById(R.id.tvClientePedidosPagado);
@@ -80,6 +83,7 @@ public class ClienteAdapter extends RecyclerView.Adapter<ClienteAdapter.ClienteV
                 nombre = "Sin nombre";
             }
             tvClienteNombre.setText(nombre);
+            tvIniciales.setText(PerfilUtils.iniciales(nombre));
 
             tvClienteTelefono.setText(ClienteUtils.formatoTelefono(cliente.getTelefono()));
 

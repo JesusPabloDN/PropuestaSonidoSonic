@@ -62,6 +62,9 @@ public class ClientePedidoDetalleFragment extends Fragment {
     private TextView tvFechaHorario;
     private TextView tvDireccion;
     private TextView tvPaquete;
+    private View dividerPersonalCliente;
+    private TextView tvEncargadoCliente;
+    private TextView tvAtendidoCliente;
     private TextView tvNotas;
 
     // Sección Dinero
@@ -114,6 +117,9 @@ public class ClientePedidoDetalleFragment extends Fragment {
         tvFechaHorario = view.findViewById(R.id.tvFechaHorario);
         tvDireccion = view.findViewById(R.id.tvDireccion);
         tvPaquete = view.findViewById(R.id.tvPaquete);
+        dividerPersonalCliente = view.findViewById(R.id.dividerPersonalCliente);
+        tvEncargadoCliente = view.findViewById(R.id.tvEncargadoCliente);
+        tvAtendidoCliente = view.findViewById(R.id.tvAtendidoCliente);
         tvNotas = view.findViewById(R.id.tvNotas);
 
         tvTotal = view.findViewById(R.id.tvTotal);
@@ -230,6 +236,17 @@ public class ClientePedidoDetalleFragment extends Fragment {
         } else {
             tvPaquete.setVisibility(View.GONE);
         }
+
+        // Encargado de la fiesta y socio que atendió el pedido (nombres de sus datos personales)
+        String encargado = pedidoActual.getEncargadoNombre();
+        String atendio = pedidoActual.getAtendidoPorNombre();
+        boolean hayEncargado = encargado != null && !encargado.trim().isEmpty();
+        boolean hayAtendio = atendio != null && !atendio.trim().isEmpty();
+        tvEncargadoCliente.setVisibility(hayEncargado ? View.VISIBLE : View.GONE);
+        if (hayEncargado) tvEncargadoCliente.setText(getString(R.string.encargado_cliente_formato, encargado.trim()));
+        tvAtendidoCliente.setVisibility(hayAtendio ? View.VISIBLE : View.GONE);
+        if (hayAtendio) tvAtendidoCliente.setText(getString(R.string.label_atendido_por, atendio.trim()));
+        dividerPersonalCliente.setVisibility(hayEncargado || hayAtendio ? View.VISIBLE : View.GONE);
 
         String notas = pedidoActual.getNotas();
         if (notas != null && !notas.trim().isEmpty()) {

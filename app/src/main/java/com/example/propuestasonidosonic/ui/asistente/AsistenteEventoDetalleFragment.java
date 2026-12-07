@@ -23,6 +23,7 @@ import com.example.propuestasonidosonic.data.EquipoRepository;
 import com.example.propuestasonidosonic.data.EventoRepository;
 import com.example.propuestasonidosonic.data.PedidoRepository;
 import com.example.propuestasonidosonic.data.SessionManager;
+import com.example.propuestasonidosonic.data.UsuarioRepository;
 import com.example.propuestasonidosonic.domain.AsistenteUtils;
 import com.example.propuestasonidosonic.model.ChecklistItem;
 import com.example.propuestasonidosonic.model.ComponentePaquete;
@@ -50,6 +51,10 @@ public class AsistenteEventoDetalleFragment extends Fragment {
     private EventoRepository eventoRepository;
     private EquipoRepository equipoRepository;
     private SessionManager sessionManager;
+    private UsuarioRepository usuarioRepository;
+    private View layoutEresEncargado;
+    private TextView tvEncargadoAsistente;
+    private TextView tvPersonalEvento;
     private Reloj reloj;
 
     private LinearLayout layoutEventoNoDisponible;
@@ -87,6 +92,7 @@ public class AsistenteEventoDetalleFragment extends Fragment {
         eventoRepository = appContainer.getEventoRepository();
         equipoRepository = appContainer.getEquipoRepository();
         sessionManager = appContainer.getSessionManager();
+        usuarioRepository = appContainer.getUsuarioRepository();
         reloj = appContainer.getReloj();
 
         if (getArguments() != null) {
@@ -112,6 +118,9 @@ public class AsistenteEventoDetalleFragment extends Fragment {
         tvFechaEvento = view.findViewById(R.id.tvFechaEvento);
         tvHorariosEvento = view.findViewById(R.id.tvHorariosEvento);
         tvDireccionEvento = view.findViewById(R.id.tvDireccionEvento);
+        layoutEresEncargado = view.findViewById(R.id.layoutEresEncargado);
+        tvEncargadoAsistente = view.findViewById(R.id.tvEncargadoAsistente);
+        tvPersonalEvento = view.findViewById(R.id.tvPersonalEvento);
         btnAbrirMapas = view.findViewById(R.id.btnAbrirMapas);
 
         tvPaqueteNombre = view.findViewById(R.id.tvPaqueteNombre);
@@ -166,6 +175,7 @@ public class AsistenteEventoDetalleFragment extends Fragment {
         tvHorariosEvento.setText(getString(R.string.horario_asistente_formato, horaLlegada, horaIni, horaFin));
 
         tvDireccionEvento.setText(pedido.getDireccion());
+        pintarPersonal(pedido, asistenteId);
         btnAbrirMapas.setOnClickListener(v -> {
             String uriStr = "geo:0,0?q=" + Uri.encode(pedido.getDireccion());
             Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(uriStr));
@@ -231,6 +241,29 @@ public class AsistenteEventoDetalleFragment extends Fragment {
         } else {
             layoutChecklistItems.removeAllViews();
         }
+    }
+
+    /** Personal del evento con el agente encargado marcado; aviso si el encargado es este asistente. */
+    private void pintarPersonal(Pedido pedido, String asistenteId) {
+        boolean soyEncargado = asistenteId != null && asistenteId.equals(pedido.getEncargadoId());
+        layoutEresEncargado.setVisibility(soyEncargado ? View.VISIBLE : View.GONE);
+        String encargado = pedido.getEncargadoNombre();
+        tvEncargadoAsistente.setText(encargado != null && !encargado.trim().isEmpty()
+                ? encargado.trim() : getString(R.string.encargado_sin_elegir));
+
+        StringBuilder sb = new StringBuilder();
+        if (pedido.getOperadorIds() != null && usuarioRepository != null) {
+            for (String opId : pedido.getOperadorIds()) {
+                Usuario u = usuarioRepository.getUsuarioPorId(opId);
+                if (u == null) continue;
+                if (sb.length() > 0) sb.append("\n");
+                String rol = getString(Usuario.ROL_SOCIO.equals(u.getRol())
+                        ? R.string.rol_socio : R.string.rol_asistente_etiqueta);
+                sb.append(getString(opId.equals(pedido.getEncargadoId())
+                        ? R.string.operador_encargado : R.string.operador_con_rol, u.getNombre(), rol));
+            }
+        }
+        tvPersonalEvento.setText(sb.length() > 0 ? sb.toString() : getString(R.string.personal_ninguno));
     }
 
     private void sincronizarYPintarChecklist(Pedido pedido, Evento evento, long ahora) {

@@ -6,6 +6,7 @@ import android.graphics.Canvas;
 import android.graphics.pdf.PdfDocument;
 
 import com.example.propuestasonidosonic.domain.TicketPago;
+import com.example.propuestasonidosonic.model.Paquete;
 import com.example.propuestasonidosonic.model.Pedido;
 
 import java.io.File;
@@ -24,9 +25,18 @@ public final class TicketPdf {
 
     private TicketPdf() {}
 
-    /** Genera el ticket y lo guarda en cacheDir/recibos/ticket_<folio>.pdf. */
+    /** Genera el ticket de pago y lo guarda en cacheDir/recibos/ticket_<folio>.pdf. */
     public static File generar(Context context, Pedido pedido) throws IOException {
-        List<TicketPago.Linea> lineas = TicketPago.construir(pedido);
+        return guardar(context, TicketPago.construir(pedido), TicketPago.nombreArchivo(pedido));
+    }
+
+    /** Genera el detalle del paquete (antes de pagar) en cacheDir/recibos/detalle_<folio>.pdf. */
+    public static File generarDetalle(Context context, Pedido pedido, Paquete paquete) throws IOException {
+        return guardar(context, TicketPago.construirDetalle(pedido, paquete, System.currentTimeMillis()),
+                TicketPago.nombreArchivoDetalle(pedido));
+    }
+
+    private static File guardar(Context context, List<TicketPago.Linea> lineas, String nombreArchivo) throws IOException {
         Bitmap logo = TicketRender.cargarLogo(context);
         int alto = TicketRender.altoPuntos(lineas, logo);
 
@@ -45,7 +55,7 @@ public final class TicketPdf {
         if (!dir.exists()) {
             dir.mkdirs();
         }
-        File archivo = new File(dir, TicketPago.nombreArchivo(pedido));
+        File archivo = new File(dir, nombreArchivo);
         try (FileOutputStream fos = new FileOutputStream(archivo)) {
             document.writeTo(fos);
         } finally {

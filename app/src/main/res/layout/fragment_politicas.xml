@@ -11,16 +11,16 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:paddingStart="@dimen/spacing_large"
-        android:paddingTop="@dimen/spacing_large"
-        android:paddingEnd="@dimen/spacing_large"
+        android:paddingStart="@dimen/spacing_medium"
+        android:paddingTop="@dimen/spacing_medium"
+        android:paddingEnd="@dimen/spacing_medium"
         android:paddingBottom="88dp">
 
         <!-- Tarjeta 1: Solicitudes y aprobación -->
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="@dimen/spacing_medium">
+            android:layout_marginBottom="12dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -28,12 +28,32 @@
                 android:orientation="vertical"
                 android:padding="@dimen/spacing_large">
 
-                <TextView
-                    android:textAppearance="?attr/textAppearanceTitleMedium"
+                <!-- Título de la tarjeta con ícono en círculo tonal -->
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="@string/politicas_seccion_reservas"
-                    android:textColor="?attr/colorOnSurface" />
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:layout_width="36dp"
+                        android:layout_height="36dp"
+                        android:background="@drawable/bg_circulo_tonal"
+                        android:importantForAccessibility="no"
+                        android:padding="8dp"
+                        app:srcCompat="@drawable/ic_event_24"
+                        app:tint="?attr/colorOnSecondaryContainer" />
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp"
+                        android:layout_weight="1"
+                        android:accessibilityHeading="true"
+                        android:text="@string/politicas_seccion_reservas"
+                        android:textAppearance="?attr/textAppearanceTitleMedium"
+                        android:textColor="?attr/colorOnSurface" />
+                </LinearLayout>
 
                 <TextView
                     android:id="@+id/tvPoliticasReservasDesc"
@@ -52,7 +72,7 @@
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="@dimen/spacing_medium">
+            android:layout_marginBottom="12dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -60,12 +80,32 @@
                 android:orientation="vertical"
                 android:padding="@dimen/spacing_large">
 
-                <TextView
-                    android:textAppearance="?attr/textAppearanceTitleMedium"
+                <!-- Título de la tarjeta con ícono en círculo tonal -->
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="@string/politicas_seccion_cancelaciones"
-                    android:textColor="?attr/colorOnSurface" />
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:layout_width="36dp"
+                        android:layout_height="36dp"
+                        android:background="@drawable/bg_circulo_tonal"
+                        android:importantForAccessibility="no"
+                        android:padding="8dp"
+                        app:srcCompat="@drawable/ic_event_busy_24"
+                        app:tint="?attr/colorOnSecondaryContainer" />
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp"
+                        android:layout_weight="1"
+                        android:accessibilityHeading="true"
+                        android:text="@string/politicas_seccion_cancelaciones"
+                        android:textAppearance="?attr/textAppearanceTitleMedium"
+                        android:textColor="?attr/colorOnSurface" />
+                </LinearLayout>
 
                 <TextView
                     android:id="@+id/tvPoliticasCancelacionesDesc"
@@ -84,7 +124,7 @@
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="@dimen/spacing_medium">
+            android:layout_marginBottom="12dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -92,12 +132,32 @@
                 android:orientation="vertical"
                 android:padding="@dimen/spacing_large">
 
-                <TextView
-                    android:textAppearance="?attr/textAppearanceTitleMedium"
+                <!-- Título de la tarjeta con ícono en círculo tonal -->
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="@string/politicas_seccion_operacion"
-                    android:textColor="?attr/colorOnSurface" />
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:layout_width="36dp"
+                        android:layout_height="36dp"
+                        android:background="@drawable/bg_circulo_tonal"
+                        android:importantForAccessibility="no"
+                        android:padding="8dp"
+                        app:srcCompat="@drawable/ic_speaker_24"
+                        app:tint="?attr/colorOnSecondaryContainer" />
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp"
+                        android:layout_weight="1"
+                        android:accessibilityHeading="true"
+                        android:text="@string/politicas_seccion_operacion"
+                        android:textAppearance="?attr/textAppearanceTitleMedium"
+                        android:textColor="?attr/colorOnSurface" />
+                </LinearLayout>
 
                 <TextView
                     android:id="@+id/tvPoliticasOperacionDesc"
@@ -116,7 +176,7 @@
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="@dimen/spacing_medium">
+            android:layout_marginBottom="12dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -124,12 +184,32 @@
                 android:orientation="vertical"
                 android:padding="@dimen/spacing_large">
 
-                <TextView
-                    android:textAppearance="?attr/textAppearanceTitleMedium"
+                <!-- Título de la tarjeta con ícono en círculo tonal -->
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="@string/politicas_seccion_personal"
-                    android:textColor="?attr/colorOnSurface" />
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:layout_width="36dp"
+                        android:layout_height="36dp"
+                        android:background="@drawable/bg_circulo_tonal"
+                        android:importantForAccessibility="no"
+                        android:padding="8dp"
+                        app:srcCompat="@drawable/ic_group_24"
+                        app:tint="?attr/colorOnSecondaryContainer" />
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp"
+                        android:layout_weight="1"
+                        android:accessibilityHeading="true"
+                        android:text="@string/politicas_seccion_personal"
+                        android:textAppearance="?attr/textAppearanceTitleMedium"
+                        android:textColor="?attr/colorOnSurface" />
+                </LinearLayout>
 
                 <TextView
                     android:id="@+id/tvPoliticasPersonalDesc"
@@ -148,7 +228,7 @@
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="@dimen/spacing_medium">
+            android:layout_marginBottom="12dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -156,12 +236,32 @@
                 android:orientation="vertical"
                 android:padding="@dimen/spacing_large">
 
-                <TextView
-                    android:textAppearance="?attr/textAppearanceTitleMedium"
+                <!-- Título de la tarjeta con ícono en círculo tonal -->
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="@string/politicas_seccion_pagos"
-                    android:textColor="?attr/colorOnSurface" />
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:layout_width="36dp"
+                        android:layout_height="36dp"
+                        android:background="@drawable/bg_circulo_tonal"
+                        android:importantForAccessibility="no"
+                        android:padding="8dp"
+                        app:srcCompat="@drawable/ic_payments_24"
+                        app:tint="?attr/colorOnSecondaryContainer" />
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp"
+                        android:layout_weight="1"
+                        android:accessibilityHeading="true"
+                        android:text="@string/politicas_seccion_pagos"
+                        android:textAppearance="?attr/textAppearanceTitleMedium"
+                        android:textColor="?attr/colorOnSurface" />
+                </LinearLayout>
 
                 <TextView
                     android:id="@+id/tvPoliticasPagosDesc"

@@ -90,7 +90,7 @@ public class PedidoClienteAdapter extends RecyclerView.Adapter<PedidoClienteAdap
             Context ctx = itemView.getContext();
 
             tvNombreEvento.setText(pedido.getNombreEvento() != null ? pedido.getNombreEvento() : "");
-            tvFolio.setText("#" + pedido.getNumero());
+            tvFolio.setText(ctx.getString(R.string.folio_formato, pedido.getNumero()));
 
             // Estado y Badge
             String estado = pedido.getEstado();
@@ -100,7 +100,7 @@ public class PedidoClienteAdapter extends RecyclerView.Adapter<PedidoClienteAdap
 
             // Fecha y Horario
             if (pedido.getInicioMillis() > 0 && pedido.getFinMillis() > 0) {
-                String fecha = FormatUtils.formatoFecha(pedido.getInicioMillis());
+                String fecha = FormatUtils.formatoFechaCompleta(pedido.getInicioMillis()).replace(".", "");
                 String horario = FormatUtils.rangoHorario(pedido.getInicioMillis(), pedido.getFinMillis());
                 tvFechaHorario.setText(fecha + " · " + horario);
                 tvFechaHorario.setVisibility(View.VISIBLE);
@@ -119,16 +119,15 @@ public class PedidoClienteAdapter extends RecyclerView.Adapter<PedidoClienteAdap
             // Total
             tvTotal.setText(FormatUtils.formatoMoneda(pedido.getTotal()));
 
-            // Estado del pago: el cliente paga directamente al negocio
+            // Estado del pago en insignia, igual que en Pedidos del socio
             if (pedido.isPagoConfirmado()) {
                 tvPagoInfo.setVisibility(View.VISIBLE);
                 tvPagoInfo.setText(R.string.estado_pago_pagado);
-                tvPagoInfo.setTextColor(BadgeUtils.colorAtributo(ctx, R.attr.colorEstadoDisponible));
+                BadgeUtils.pintarPagado(tvPagoInfo);
             } else if (EstadosPedido.esAceptado(estado)) {
                 tvPagoInfo.setVisibility(View.VISIBLE);
-                tvPagoInfo.setText(R.string.estado_pago_pendiente_corto);
-                tvPagoInfo.setTextColor(MaterialColors.getColor(tvPagoInfo,
-                        com.google.android.material.R.attr.colorOnSurfaceVariant));
+                tvPagoInfo.setText(R.string.estado_pago_pendiente);
+                BadgeUtils.pintarPagoPendiente(tvPagoInfo);
             } else {
                 tvPagoInfo.setVisibility(View.GONE);
             }

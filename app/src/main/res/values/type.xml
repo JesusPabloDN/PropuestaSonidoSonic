@@ -84,6 +84,11 @@
         <item name="android:textSize">22sp</item>
     </style>
 
+    <!-- Nombre de la cuenta en el menú lateral (Adamina) -->
+    <style name="TextAppearance.SonidoSonic.DrawerNombre" parent="TextAppearance.SonidoSonic.TitleLarge">
+        <item name="android:textSize">18sp</item>
+    </style>
+
     <!-- Letra base (Montserrat) para TextView sin textAppearance propia, casillas y radios -->
     <style name="TextAppearance.SonidoSonic.Texto" parent="TextAppearance.AppCompat">
         <item name="fontFamily">@font/montserrat</item>

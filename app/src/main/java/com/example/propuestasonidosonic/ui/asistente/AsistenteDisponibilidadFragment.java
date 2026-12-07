@@ -27,6 +27,7 @@ import com.example.propuestasonidosonic.model.DiaOperativo;
 import com.example.propuestasonidosonic.model.Pedido;
 import com.example.propuestasonidosonic.model.Usuario;
 import com.example.propuestasonidosonic.util.Config;
+import com.example.propuestasonidosonic.util.FormatUtils;
 import com.example.propuestasonidosonic.util.Reloj;
 import com.example.propuestasonidosonic.util.TiempoUtils;
 import com.google.android.material.button.MaterialButton;
@@ -156,12 +157,8 @@ public class AsistenteDisponibilidadFragment extends Fragment {
     }
 
     private void actualizarTituloMes() {
-        Calendar cal = Calendar.getInstance(TimeZone.getTimeZone(Config.ZONA_HORARIA), Locale.ROOT);
-        cal.clear();
-        cal.set(anioActual, mesActual0, 1);
-        SimpleDateFormat sdf = new SimpleDateFormat("MMMM 'de' yyyy", LOCALE_MX);
-        sdf.setTimeZone(TimeZone.getTimeZone(Config.ZONA_HORARIA));
-        tvMesAnio.setText(sdf.format(new Date(cal.getTimeInMillis())));
+        // Mismo formato que la Agenda del socio ("Diciembre 2026")
+        tvMesAnio.setText(FormatUtils.mesAnioTitulo(anioActual, mesActual0));
     }
 
     private void recalcularDisponibilidadYEventos() {

@@ -12,6 +12,7 @@ import com.example.propuestasonidosonic.data.PedidoRepository;
 import com.example.propuestasonidosonic.data.UsuarioRepository;
 import com.example.propuestasonidosonic.domain.AsignadorUnidades;
 import com.example.propuestasonidosonic.domain.ContextoDisponibilidad;
+import com.example.propuestasonidosonic.domain.EncargadoUtils;
 import com.example.propuestasonidosonic.domain.EstadosPedido;
 import com.example.propuestasonidosonic.domain.MotorDisponibilidad;
 import com.example.propuestasonidosonic.domain.ResultadoDisponibilidad;
@@ -354,6 +355,10 @@ public class InMemoryPedidoRepository implements PedidoRepository {
         boolean desdeApp = Pedido.ORIGEN_APP.equals(origen);
         // Las solicitudes de la app esperan la aprobación de un socio; las del socio se confirman de inmediato
         pedido.setEstado(desdeApp ? Pedido.ESTADO_POR_APROBAR : Pedido.ESTADO_CONFIRMADO);
+        if (!desdeApp) {
+            pedido.setAtendidoPorId(solicitud.getAtendidoPorId());
+            pedido.setAtendidoPorNombre(nombreDe(solicitud.getAtendidoPorId(), solicitud.getAtendidoPorNombre()));
+        }
         pedido.setMotivosRevision(desdeApp
                 ? new ArrayList<>(eval.getMotivosRevision())
                 : new ArrayList<String>());
@@ -471,7 +476,7 @@ public class InMemoryPedidoRepository implements PedidoRepository {
 
     @Override
     public synchronized void confirmarPago(String pedidoId, String metodo, String socioId,
-                                           String socioNombre, Callback<Pedido> callback) {
+                                           String socioNombre, String encargadoId, Callback<Pedido> callback) {
         Pedido target = buscar(pedidoId);
         if (target == null) {
             if (callback != null) callback.onError("Pedido no encontrado");
@@ -491,11 +496,29 @@ public class InMemoryPedidoRepository implements PedidoRepository {
         }
 
         long ahora = reloj.ahora();
+        // Encargado de la fiesta: se elige aquí si todavía falta y la fiesta no ha terminado
+        Usuario encargado = null;
+        if (encargadoId != null && !encargadoId.trim().isEmpty()) {
+            encargado = EncargadoUtils.buscar(candidatosEncargadoInterno(target), encargadoId);
+            if (encargado == null) {
+                if (callback != null) callback.onError("El encargado elegido no está disponible para esta fiesta");
+                return;
+            }
+        } else if (EncargadoUtils.faltaEncargado(target, ahora)
+                && !candidatosEncargadoInterno(target).isEmpty()) {
+            if (callback != null) callback.onError("Elige al agente encargado de la fiesta");
+            return;
+        }
+
         target.setPagoConfirmado(true);
         target.setMetodoPago(metodo);
         target.setFechaPagoMillis(ahora);
         target.setPagoConfirmadoPorId(socioId);
-        target.setPagoConfirmadoPorNombre(socioNombre);
+        target.setPagoConfirmadoPorNombre(nombreDe(socioId, socioNombre));
+        if (encargado != null) {
+            target.setEncargadoId(encargado.getId());
+            target.setEncargadoNombre(nombreDe(encargado.getId(), encargado.getNombre()));
+        }
         // Si el evento ya terminó, con el pago el pedido queda finalizado con éxito
         if (Pedido.ESTADO_POR_COBRAR.equals(target.getEstado())
                 || EstadosPedido.finBloqueo(target) <= ahora) {
@@ -508,6 +531,65 @@ public class InMemoryPedidoRepository implements PedidoRepository {
         if (callback != null) {
             callback.onSuccess(new Pedido(target));
         }
+    }
+
+    @Override
+    public synchronized void asignarEncargado(String pedidoId, String encargadoId, Callback<Pedido> callback) {
+        Pedido target = buscar(pedidoId);
+        if (target == null) {
+            if (callback != null) callback.onError("Pedido no encontrado");
+            return;
+        }
+        if (!EncargadoUtils.puedeElegir(target)) {
+            if (callback != null) callback.onError("Solo se puede elegir encargado en pedidos confirmados o por cobrar");
+            return;
+        }
+        Usuario encargado = EncargadoUtils.buscar(candidatosEncargadoInterno(target), encargadoId);
+        if (encargado == null) {
+            if (callback != null) callback.onError("El encargado elegido no está disponible para esta fiesta");
+            return;
+        }
+        target.setEncargadoId(encargado.getId());
+        target.setEncargadoNombre(nombreDe(encargado.getId(), encargado.getNombre()));
+        target.setFechaActualizacion(reloj.ahora());
+
+        guardarEnFirestore(target);
+        notificarCambios();
+        if (callback != null) {
+            callback.onSuccess(new Pedido(target));
+        }
+    }
+
+    @Override
+    public synchronized List<Usuario> candidatosEncargado(String pedidoId) {
+        Pedido target = buscar(pedidoId);
+        return target != null ? candidatosEncargadoInterno(target) : new ArrayList<Usuario>();
+    }
+
+    private List<Usuario> candidatosEncargadoInterno(Pedido target) {
+        if (usuarioRepository == null || target == null) return new ArrayList<>();
+        Map<String, Usuario> porId = new HashMap<>();
+        if (target.getOperadorIds() != null) {
+            for (String id : target.getOperadorIds()) {
+                Usuario u = id != null ? usuarioRepository.getUsuarioPorId(id) : null;
+                if (u != null) porId.put(id, u);
+            }
+        }
+        DiaOperativo dia = diaOperativoRepository != null
+                ? diaOperativoRepository.obtenerDia(TiempoUtils.claveDia(target.getInicioMillis()))
+                : null;
+        return new ArrayList<>(EncargadoUtils.candidatos(target, porId, dia));
+    }
+
+    /** Nombre registrado en los datos personales del usuario; si no se encuentra, el que llegó. */
+    private String nombreDe(String usuarioId, String respaldo) {
+        if (usuarioRepository != null && usuarioId != null) {
+            Usuario u = usuarioRepository.getUsuarioPorId(usuarioId);
+            if (u != null && u.getNombre() != null && !u.getNombre().trim().isEmpty()) {
+                return u.getNombre().trim();
+            }
+        }
+        return respaldo != null && !respaldo.trim().isEmpty() ? respaldo.trim() : null;
     }
 
     /** Crea el evento de la agenda (personal, equipo y checklist) de un pedido confirmado. */
@@ -632,6 +714,7 @@ public class InMemoryPedidoRepository implements PedidoRepository {
         target.setBloqueoInicioMillis(eval.getBloqueoInicio());
         target.setBloqueoFinMillis(eval.getBloqueoFin());
         target.setOperadorIds(new ArrayList<>(eval.getOperadorIds()));
+        EncargadoUtils.limpiarSiYaNoEsOperador(target);
         target.setReprogramaciones(target.getReprogramaciones() + 1);
         target.setFechaActualizacion(ahora);
 
@@ -666,7 +749,8 @@ public class InMemoryPedidoRepository implements PedidoRepository {
     }
 
     @Override
-    public synchronized void aprobarPedido(String pedidoId, Callback<Pedido> callback) {
+    public synchronized void aprobarPedido(String pedidoId, String socioId, String socioNombre,
+                                           Callback<Pedido> callback) {
         Pedido target = buscar(pedidoId);
         if (target == null) {
             if (callback != null) callback.onError("Pedido no encontrado");
@@ -685,6 +769,8 @@ public class InMemoryPedidoRepository implements PedidoRepository {
         }
 
         target.setEstado(Pedido.ESTADO_CONFIRMADO);
+        target.setAtendidoPorId(socioId);
+        target.setAtendidoPorNombre(nombreDe(socioId, socioNombre));
         target.setFechaActualizacion(ahora);
         reasignarUnidadesInterno(ahora);
         crearEventoSiFalta(target);

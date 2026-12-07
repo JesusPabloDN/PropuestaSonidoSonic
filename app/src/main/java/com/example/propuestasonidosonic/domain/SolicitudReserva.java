@@ -11,6 +11,9 @@ public class SolicitudReserva {
     private String clienteTelefono;
     private String direccion;
     private String notas;
+    // Socio que registra el pedido (solo pedidos que captura un socio; null desde la app)
+    private String atendidoPorId;
+    private String atendidoPorNombre;
 
     public SolicitudReserva() {}
 
@@ -107,5 +110,21 @@ public class SolicitudReserva {
 
     public void setNotas(String notas) {
         this.notas = notas;
+    }
+
+    public String getAtendidoPorId() {
+        return atendidoPorId;
+    }
+
+    public void setAtendidoPorId(String atendidoPorId) {
+        this.atendidoPorId = atendidoPorId;
+    }
+
+    public String getAtendidoPorNombre() {
+        return atendidoPorNombre;
+    }
+
+    public void setAtendidoPorNombre(String atendidoPorNombre) {
+        this.atendidoPorNombre = atendidoPorNombre;
     }
 }

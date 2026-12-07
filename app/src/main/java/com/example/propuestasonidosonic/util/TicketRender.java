@@ -78,15 +78,75 @@ public final class TicketRender {
         }
     }
 
-    /** Ticket como mapa de bits de 384 píxeles de ancho, listo para la impresora térmica. */
+    /** Ticket de pago como mapa de bits de 384 píxeles de ancho, listo para la impresora térmica. */
     public static Bitmap generarBitmap(Context context, Pedido pedido) {
-        List<TicketPago.Linea> lineas = TicketPago.construir(pedido);
+        return generarBitmap(context, TicketPago.construir(pedido));
+    }
+
+    /** Cualquier ticket (lista de líneas) como un solo mapa de bits de 384 píxeles de ancho. */
+    public static Bitmap generarBitmap(Context context, List<TicketPago.Linea> lineas) {
         Bitmap logo = cargarLogo(context);
+        Bitmap bmp = dibujarParte(lineas, logo);
+        if (logo != null) logo.recycle();
+        return bmp;
+    }
+
+    /**
+     * El ticket listo para imprimir, partido en tiras de máximo 150 mm (lo más largo que acepta
+     * la PM290). Si cabe completo regresa una sola tira; si no, corta de preferencia después de
+     * una línea punteada y el logo solo va en la primera tira.
+     */
+    public static List<Bitmap> generarPartes(Context context, List<TicketPago.Linea> lineas) {
+        Bitmap logo = cargarLogo(context);
+        List<Bitmap> partes = new ArrayList<>();
+        for (List<TicketPago.Linea> grupo : paginar(lineas, logo)) {
+            partes.add(dibujarParte(grupo, partes.isEmpty() ? logo : null));
+        }
+        if (logo != null) logo.recycle();
+        return partes;
+    }
+
+    private static Bitmap dibujarParte(List<TicketPago.Linea> lineas, Bitmap logo) {
         int alto = altoPuntos(lineas, logo);
         Bitmap bmp = Bitmap.createBitmap(ANCHO_PUNTOS, alto, Bitmap.Config.ARGB_8888);
         dibujar(new Canvas(bmp), lineas, logo, false);
-        if (logo != null) logo.recycle();
         return bmp;
+    }
+
+    /** Reparte las líneas en grupos cuyo alto (con márgenes, y logo en el primero) no pase del máximo. */
+    static List<List<TicketPago.Linea>> paginar(List<TicketPago.Linea> lineas, Bitmap logo) {
+        List<List<TicketPago.Linea>> grupos = new ArrayList<>();
+        float fijo = MARGEN + ESPACIO_FINAL;
+        float disponible = ALTO_MAXIMO_PUNTOS - fijo - altoLogo(logo) - (logo != null ? ESPACIO_LOGO : 0f);
+        List<TicketPago.Linea> actual = new ArrayList<>();
+        float usado = 0f;
+        int i = 0;
+        while (i < lineas.size()) {
+            TicketPago.Linea l = lineas.get(i);
+            float alto = altoLinea(l, true);
+            if (actual.isEmpty() || usado + alto <= disponible) {
+                actual.add(l);
+                usado += alto;
+                i++;
+                continue;
+            }
+            // No cabe: cortar después de la última línea punteada del grupo, si deja algo razonable
+            int corte = actual.size();
+            for (int k = actual.size() - 1; k > actual.size() / 2; k--) {
+                if (actual.get(k).tipo == TicketPago.TIPO_SEPARADOR) {
+                    corte = k + 1;
+                    break;
+                }
+            }
+            int regresar = actual.size() - corte;
+            grupos.add(new ArrayList<>(actual.subList(0, corte)));
+            i -= regresar;
+            actual = new ArrayList<>();
+            usado = 0f;
+            disponible = ALTO_MAXIMO_PUNTOS - fijo;
+        }
+        if (!actual.isEmpty()) grupos.add(actual);
+        return grupos;
     }
 
     private static float altoLogo(Bitmap logo) {

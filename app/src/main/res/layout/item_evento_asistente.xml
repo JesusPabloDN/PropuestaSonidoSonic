@@ -5,17 +5,20 @@
     android:id="@+id/cardEventoAsistente"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="@dimen/spacing_medium"
+    android:layout_marginStart="@dimen/spacing_medium"
+    android:layout_marginEnd="@dimen/spacing_medium"
+    android:layout_marginBottom="12dp"
     android:clickable="true"
     android:focusable="true">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:minHeight="@dimen/touch_target_min"
         android:orientation="vertical"
         android:padding="@dimen/spacing_medium">
 
-        <!-- Fila Superior: Nombre del Evento e Insignias -->
+        <!-- Folio · cliente e insignias (Hoy, checklist) -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -23,24 +26,34 @@
             android:orientation="horizontal">
 
             <TextView
-                android:id="@+id/tvNombreEvento"
+                android:id="@+id/tvFolio"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textAppearance="?attr/textAppearanceLabelLarge"
+                android:textColor="?attr/colorPrimary"
+                tools:text="#1005" />
+
+            <TextView
+                android:id="@+id/tvCliente"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:layout_marginEnd="@dimen/spacing_small"
                 android:layout_weight="1"
-                android:textColor="?attr/colorOnSurface"
-                android:textAppearance="?attr/textAppearanceTitleMedium"
-                tools:text="Boda de Carlos y Ana" />
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textAppearance="?attr/textAppearanceBodySmall"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                tools:text="· José Pérez" />
 
             <TextView
                 android:id="@+id/tvBadgeHoy"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/spacing_small"
-                android:background="@drawable/bg_badge_rounded"
-                android:paddingStart="@dimen/spacing_small"
-                android:paddingTop="2dp"
-                android:paddingEnd="@dimen/spacing_small"
-                android:paddingBottom="2dp"
+                android:paddingStart="10dp"
+                android:paddingTop="3dp"
+                android:paddingEnd="10dp"
+                android:paddingBottom="3dp"
                 android:text="@string/badge_hoy"
                 android:textAppearance="?attr/textAppearanceLabelMedium"
                 android:visibility="gone"
@@ -51,11 +64,10 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="@dimen/spacing_tiny"
-                android:background="@drawable/bg_badge_rounded"
-                android:paddingStart="@dimen/spacing_small"
-                android:paddingTop="2dp"
-                android:paddingEnd="@dimen/spacing_small"
-                android:paddingBottom="2dp"
+                android:paddingStart="10dp"
+                android:paddingTop="3dp"
+                android:paddingEnd="10dp"
+                android:paddingBottom="3dp"
                 android:textAppearance="?attr/textAppearanceLabelMedium"
                 android:visibility="gone"
                 tools:text="Pendiente"
@@ -63,45 +75,119 @@
 
         </LinearLayout>
 
-        <!-- Fecha del Evento -->
+        <TextView
+            android:id="@+id/tvNombreEvento"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textAppearance="?attr/textAppearanceTitleMedium"
+            android:textColor="?attr/colorOnSurface"
+            tools:text="XV años de Ana" />
+
         <TextView
             android:id="@+id/tvFechaEvento"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/spacing_tiny"
+            android:layout_marginTop="6dp"
+            android:drawablePadding="6dp"
+            android:gravity="center_vertical"
+            android:textAppearance="?attr/textAppearanceBodyMedium"
             android:textColor="?attr/colorOnSurfaceVariant"
-            android:textAppearance="?attr/textAppearanceTitleMedium"
-            tools:text="sábado, 5 de diciembre de 2026" />
+            app:drawableStartCompat="@drawable/ic_calendar_16"
+            app:drawableTint="?attr/colorOnSurfaceVariant"
+            tools:text="sábado 20 de diciembre de 2026" />
 
-        <!-- Llegada y Evento -->
         <TextView
             android:id="@+id/tvHorariosEvento"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            android:textColor="?attr/colorOnSurface"
-            android:textAppearance="?attr/textAppearanceTitleMedium"
-            tools:text="Llegada: 17:30 · Evento: 19:00–23:00" />
+            android:layout_marginTop="4dp"
+            android:drawablePadding="6dp"
+            android:gravity="center_vertical"
+            android:textAppearance="?attr/textAppearanceBodyMedium"
+            android:textColor="?attr/colorOnSurfaceVariant"
+            app:drawableStartCompat="@drawable/ic_schedule_16"
+            app:drawableTint="?attr/colorOnSurfaceVariant"
+            tools:text="Llegada 16:00 · Evento 18:00–23:00" />
 
-        <!-- Dirección -->
         <TextView
             android:id="@+id/tvDireccionEvento"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/spacing_tiny"
-            android:textColor="?attr/colorOnSurface"
+            android:layout_marginTop="4dp"
+            android:drawablePadding="6dp"
+            android:ellipsize="end"
+            android:gravity="center_vertical"
+            android:maxLines="2"
             android:textAppearance="?attr/textAppearanceBodyMedium"
-            tools:text="Salón Los Cedros, Av. Insurgentes 123" />
+            android:textColor="?attr/colorOnSurfaceVariant"
+            app:drawableStartCompat="@drawable/ic_place_16"
+            app:drawableTint="?attr/colorOnSurfaceVariant"
+            tools:text="Col. Centro, Chilpancingo" />
 
-        <!-- Paquete -->
         <TextView
             android:id="@+id/tvPaqueteEvento"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            android:textColor="?attr/colorOnSurfaceVariant"
+            android:layout_marginTop="4dp"
+            android:drawablePadding="6dp"
+            android:ellipsize="end"
+            android:gravity="center_vertical"
+            android:maxLines="1"
             android:textAppearance="?attr/textAppearanceBodyMedium"
-            tools:text="Paquete Básico" />
+            android:textColor="?attr/colorOnSurfaceVariant"
+            app:drawableStartCompat="@drawable/ic_speaker_16"
+            app:drawableTint="?attr/colorOnSurfaceVariant"
+            tools:text="Paquete Fiesta" />
+
+        <com.google.android.material.divider.MaterialDivider
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:layout_marginBottom="10dp" />
+
+        <!-- Encargado de la fiesta -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/tvEncargadoEvento"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:drawablePadding="6dp"
+                android:ellipsize="end"
+                android:gravity="center_vertical"
+                android:maxLines="1"
+                android:textAppearance="?attr/textAppearanceBodyMedium"
+                android:textColor="?attr/colorOnSurface"
+                app:drawableStartCompat="@drawable/ic_person_16"
+                app:drawableTint="?attr/colorOnSurfaceVariant"
+                tools:text="Encargado: Carlos Pérez" />
+
+            <TextView
+                android:id="@+id/tvBadgeEncargado"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:drawablePadding="4dp"
+                android:gravity="center_vertical"
+                android:paddingStart="10dp"
+                android:paddingTop="3dp"
+                android:paddingEnd="10dp"
+                android:paddingBottom="3dp"
+                android:text="@string/badge_eres_encargado"
+                android:textAppearance="?attr/textAppearanceLabelMedium"
+                android:visibility="gone"
+                app:drawableStartCompat="@drawable/ic_star_16"
+                app:drawableTint="?attr/colorOnPrimaryContainer"
+                tools:visibility="visible" />
+
+        </LinearLayout>
 
     </LinearLayout>
 

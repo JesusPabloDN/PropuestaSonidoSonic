@@ -91,4 +91,22 @@ public final class FiltrosBusqueda {
                 || normalizar(p.getNombreEvento()).contains(consulta)
                 || normalizar(p.getPaqueteNombre()).contains(consulta);
     }
+
+    /**
+     * Eventos del asistente o pedidos del cliente que coinciden con el texto: folio, nombre del evento,
+     * paquete, cliente o lugar. Conserva el orden de la lista original.
+     */
+    public static List<Pedido> filtrarEventos(List<Pedido> pedidos, String texto) {
+        List<Pedido> resultado = new ArrayList<>();
+        if (pedidos == null) return resultado;
+        String consulta = normalizar(texto);
+        if (consulta.startsWith("#")) consulta = consulta.substring(1).trim();
+        for (Pedido p : pedidos) {
+            if (p == null) continue;
+            if (!consulta.isEmpty() && !pedidoCoincide(p, consulta)
+                    && !normalizar(p.getDireccion()).contains(consulta)) continue;
+            resultado.add(p);
+        }
+        return resultado;
+    }
 }
