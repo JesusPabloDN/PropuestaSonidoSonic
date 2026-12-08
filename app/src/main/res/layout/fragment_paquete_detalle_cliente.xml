@@ -17,11 +17,14 @@
             android:layout_height="wrap_content"
             android:orientation="vertical">
 
+            <!-- Imagen completa (sin recortar) sobre una franja tonal -->
             <ImageView
                 android:id="@+id/ivFotoDetalle"
                 android:layout_width="match_parent"
-                android:layout_height="220dp"
-                android:scaleType="centerCrop"
+                android:layout_height="180dp"
+                android:background="?attr/colorSurfaceContainerHigh"
+                android:padding="@dimen/spacing_small"
+                android:scaleType="centerInside"
                 android:contentDescription="@string/nav_catalogo"
                 tools:src="@drawable/bocinajbl" />
 

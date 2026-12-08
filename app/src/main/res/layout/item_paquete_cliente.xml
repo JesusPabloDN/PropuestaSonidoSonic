@@ -16,12 +16,15 @@
         android:layout_height="wrap_content"
         android:orientation="vertical">
 
+        <!-- Imagen completa (sin recortar) sobre una franja tonal -->
         <ImageView
             android:id="@+id/ivFotoPaquete"
             android:layout_width="match_parent"
-            android:layout_height="160dp"
+            android:layout_height="120dp"
+            android:background="?attr/colorSurfaceContainerHigh"
             android:contentDescription="@string/nav_catalogo"
-            android:scaleType="centerCrop"
+            android:padding="@dimen/spacing_small"
+            android:scaleType="centerInside"
             tools:src="@drawable/bocinajbl" />
 
         <LinearLayout

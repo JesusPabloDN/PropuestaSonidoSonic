@@ -114,19 +114,18 @@ public class PaqueteClienteAdapter extends RecyclerView.Adapter<PaqueteClienteAd
             tvComponentes.setVisibility(incluye.length() > 0 ? View.VISIBLE : View.GONE);
 
             int fallbackDrawable = CategoriaEquipo.getImagenPorDefecto(catPrincipal);
+            // La foto se ajusta completa a la franja (fitCenter); el ícono genérico se muestra
+            // a su tamaño natural, centrado, sin agrandarse ni recortarse (centerInside en el XML)
             if (paquete.getFotoUri() != null && !paquete.getFotoUri().trim().isEmpty()) {
                 Glide.with(context)
                         .load(Uri.parse(paquete.getFotoUri()))
                         .theme(ivFoto.getContext().getTheme())
-                        .centerCrop()
+                        .fitCenter()
                         .error(fallbackDrawable)
                         .into(ivFoto);
             } else {
-                Glide.with(context)
-                        .load(fallbackDrawable)
-                        .theme(ivFoto.getContext().getTheme())
-                        .centerCrop()
-                        .into(ivFoto);
+                Glide.with(context).clear(ivFoto);
+                ivFoto.setImageResource(fallbackDrawable);
             }
         }
     }

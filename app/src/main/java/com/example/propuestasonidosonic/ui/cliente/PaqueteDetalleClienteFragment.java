@@ -107,18 +107,16 @@ public class PaqueteDetalleClienteFragment extends Fragment {
         }
         int fallbackDrawable = CategoriaEquipo.getImagenPorDefecto(catPrincipal);
         if (paqueteActual.getFotoUri() != null && !paqueteActual.getFotoUri().trim().isEmpty()) {
+            // Foto completa, ajustada a la franja sin recortarse
             Glide.with(this)
                     .load(Uri.parse(paqueteActual.getFotoUri()))
                     .theme(ivFotoDetalle.getContext().getTheme())
-                    .centerCrop()
+                    .fitCenter()
                     .error(fallbackDrawable)
                     .into(ivFotoDetalle);
         } else {
-            Glide.with(this)
-                    .load(fallbackDrawable)
-                    .theme(ivFotoDetalle.getContext().getTheme())
-                    .centerCrop()
-                    .into(ivFotoDetalle);
+            // Ícono genérico a su tamaño natural, centrado
+            ivFotoDetalle.setImageResource(fallbackDrawable);
         }
 
         // Componentes incluidos
